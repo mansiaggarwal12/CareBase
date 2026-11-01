@@ -1,0 +1,47 @@
+# docker-compose.yml — Chapter 8: Docker Compose
+# Runs backend, frontend, and Redis together
+
+version: '3.8'
+
+services:
+  # Backend API service
+  backend:
+    build: ./backend
+    container_name: carebase-backend
+    ports:
+      - '5000:5000'
+    environment:
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - PORT=5000
+      - NODE_ENV=production
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # Frontend (served via nginx)
+  frontend:
+    build: ./frontend
+    container_name: carebase-frontend
+    ports:
+      - '80:80'
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Redis caching service
+  redis:
+    image: redis:7-alpine
+    container_name: carebase-redis
+    ports:
+      - '6379:6379'
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  logs:
