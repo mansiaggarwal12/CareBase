@@ -20,26 +20,37 @@ function Sidebar() {
       <nav className="sidebar-nav">
         <div className="nav-section-title">Main</div>
 
-        <NavLink to="/dashboard" className="nav-link">
-          📊 Dashboard
-        </NavLink>
+        {/* Patient role sees their own dashboard */}
+        {user?.role === 'patient' ? (
+          <NavLink to="/patient-dashboard" className="nav-link">
+            📊 My Dashboard
+          </NavLink>
+        ) : (
+          <NavLink to="/dashboard" className="nav-link">
+            📊 Dashboard
+          </NavLink>
+        )}
 
-        <div className="nav-section-title">Patients</div>
-
-        <NavLink to="/patients" className="nav-link">
-          🏥 All Patients
-        </NavLink>
-        <NavLink to="/patients/new" className="nav-link">
-          ➕ Add Patient
-        </NavLink>
+        {/* Patients section — hidden from patient role */}
+        {user?.role !== 'patient' && (
+          <>
+            <div className="nav-section-title">Patients</div>
+            <NavLink to="/patients" className="nav-link">
+              🏥 All Patients
+            </NavLink>
+            <NavLink to="/patients/new" className="nav-link">
+              ➕ Add Patient
+            </NavLink>
+          </>
+        )}
 
         <div className="nav-section-title">Clinical</div>
 
         <NavLink to="/appointments" className="nav-link">
-          📅 Appointments
+          📅 {user?.role === 'patient' ? 'My Appointments' : 'Appointments'}
         </NavLink>
         <NavLink to="/records" className="nav-link">
-          📋 Medical Records
+          📋 {user?.role === 'patient' ? 'My Records' : 'Medical Records'}
         </NavLink>
 
         {/* Admin-only section: Doctor management */}

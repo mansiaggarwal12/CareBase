@@ -46,6 +46,12 @@ const patientSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Links this patient record to a Patient-role user account
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
   },
   { timestamps: true }
 );
@@ -55,6 +61,9 @@ patientSchema.index({ name: 'text' });
 
 // Index on isAdmitted for filtering
 patientSchema.index({ isAdmitted: 1 });
+
+// Sparse index on user — most records won't have a linked user
+patientSchema.index({ user: 1 }, { sparse: true });
 
 // Virtual: age category
 patientSchema.virtual('ageCategory').get(function () {

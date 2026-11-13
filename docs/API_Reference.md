@@ -24,7 +24,7 @@ Authorization: Bearer <your_jwt_token_here>
 | `201 Created` | Resource created | Successful registration (`POST /api/auth/register`) or entity creation |
 | `400 Bad Request` | Validation failure or malformed payload | `express-validator` failed, duplicate email/contact, invalid ObjectId format |
 | `401 Unauthorized` | Missing, expired, or invalid JWT | Header omitted, signature mismatch, token expired |
-| `403 Forbidden` | Insufficient role permissions | Non-admin user attempting doctor modification or patient deletion |
+| `403 Forbidden` | Insufficient role permissions or ownership violation | Non-admin attempting doctor edits / patient deletion; patient attempting clinical creation or accessing another patient's records |
 | `404 Not Found` | Resource does not exist | Invalid ID supplied or non-existent route |
 | `500 Internal Server Error` | Unhandled server exception | Database down, filesystem error, unexpected exception |
 
@@ -38,7 +38,7 @@ Authorization: Bearer <your_jwt_token_here>
 - **Method:** `POST`
 - **Route:** `/api/auth/register`
 - **Access:** Public
-- **Description:** Creates a new user account (Doctor or Administrator) and returns an authentication token.
+- **Description:** Creates a new user account (Doctor, Administrator, or Patient) and returns an authentication token.
 - **Request Headers:**
   - `Content-Type: application/json`
 - **Request Body:**
@@ -50,11 +50,12 @@ Authorization: Bearer <your_jwt_token_here>
     "role": "doctor"
   }
   ```
-  *(Role can be either `"doctor"` or `"admin"`. Defaults to `"doctor"` if omitted).*
+  *(Role can be `"admin"`, `"doctor"`, or `"patient"`. Defaults to `"doctor"` if omitted).*
 - **Validation Rules:**
   - `name`: String, non-empty, minimum 2 characters.
   - `email`: Valid email format, unique across users.
   - `password`: String, minimum 6 characters.
+  - `role`: Optional string; enum: `['admin', 'doctor', 'patient']`.
 - **Success Response (`201 Created`):**
   ```json
   {
@@ -126,15 +127,18 @@ Authorization: Bearer <your_jwt_token_here>
 #### 1. List Patients (Search, Filter, Paginate)
 - **Method:** `GET`
 - **Route:** `/api/patients`
-- **Access:** Protected (doctor, admin)
-- **Query Parameters:**
+- **Access:** Protected (`protect` middleware – all authenticated roles)
+- **Ownership & Scoping:**
+  - **Admin & Doctor:** Returns paginated list of all matching patients across the hospital.
+  - **Patient:** Automatically scoped to the authenticated patient's own linked clinical record (`{ user: req.user._id }`). The `name`, `isAdmitted`, and pagination query parameters are bypassed for patients to enforce data privacy.
+- **Query Parameters (Admin & Doctor):**
   - `name` *(optional)*: Case-insensitive regex substring search.
   - `isAdmitted` *(optional)*: Boolean string (`"true"` or `"false"`).
   - `page` *(optional)*: Page number, default `1`.
   - `limit` *(optional)*: Items per page, default `10`.
 - **Example Request:**
   `GET /api/patients?name=Sharma&isAdmitted=true&page=1&limit=5`
-- **Success Response (`200 OK`):**
+- **Success Response (`200 OK` for Doctor / Admin):**
   ```json
   {
     "patients": [
@@ -153,6 +157,7 @@ Authorization: Bearer <your_jwt_token_here>
           "specialization": "Cardiology"
         },
         "isAdmitted": true,
+        "user": "6724a1b0c9e77b1e4c9f1099",
         "createdAt": "2026-11-01T08:30:00.000Z",
         "updatedAt": "2026-11-01T08:30:00.000Z"
       }
@@ -162,12 +167,17 @@ Authorization: Bearer <your_jwt_token_here>
     "pages": 1
   }
   ```
+- **Success Response (`200 OK` for Patient role):**
+  Returns an array containing only the caller's linked patient record (or an empty array `[]` if the patient user account has not yet been linked to a clinical profile by hospital staff).
 
 #### 2. Get Patient by ID
 - **Method:** `GET`
 - **Route:** `/api/patients/:id`
-- **Access:** Protected (doctor, admin)
+- **Access:** Protected (`protect` middleware)
 - **Path Parameter:** `id` – MongoDB ObjectId of the patient.
+- **Ownership & Access Control:**
+  - **Admin & Doctor:** Full read access to any patient profile.
+  - **Patient:** Access is strictly allowed only if `patient.user` matches the caller's `req.user._id`. If a patient attempts to access another patient's document ID, the server rejects the request with HTTP `403 Forbidden`.
 - **Success Response (`200 OK`):**
   ```json
   {
@@ -187,18 +197,23 @@ Authorization: Bearer <your_jwt_token_here>
       "email": "aarav.patel@carebase.local"
     },
     "isAdmitted": true,
+    "user": "6724a1b0c9e77b1e4c9f1099",
     "createdAt": "2026-11-01T08:30:00.000Z",
     "updatedAt": "2026-11-01T08:30:00.000Z"
   }
   ```
-- **Error Response:**
+- **Error Responses:**
+  - `403 Forbidden` – Cross-patient access violation:
+    ```json
+    { "message": "Access denied" }
+    ```
   - `404 Not Found`: `{ "message": "Patient not found" }`
   - `400 Bad Request`: `{ "message": "Invalid ID format" }`
 
 #### 3. Create Patient
 - **Method:** `POST`
 - **Route:** `/api/patients`
-- **Access:** Protected (doctor, admin)
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Request Body:**
   ```json
   {
@@ -210,7 +225,8 @@ Authorization: Bearer <your_jwt_token_here>
     "bloodGroup": "O+",
     "medicalHistory": ["Asthma"],
     "assignedDoctor": "6724a1b0c9e77b1e4c9f1001",
-    "isAdmitted": false
+    "isAdmitted": false,
+    "user": "6724a1b0c9e77b1e4c9f1099"
   }
   ```
 - **Validation Rules:**
@@ -218,14 +234,23 @@ Authorization: Bearer <your_jwt_token_here>
   - `age`: Required, integer between 0 and 150.
   - `gender`: Required, one of `["Male", "Female", "Other"]`.
   - `contact`: Required, exact 10 digits (`/^\d{10}$/`).
+  - `user`: Optional MongoDB ObjectId referencing a registered `User` document.
 - **Success Response (`201 Created`):** Returns newly created patient object.
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
+  ```
 
 #### 4. Update Patient
 - **Method:** `PUT`
 - **Route:** `/api/patients/:id`
-- **Access:** Protected (doctor, admin)
-- **Request Body:** Any valid patient fields to update.
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
+- **Request Body:** Any valid patient fields to update (demographics, assigned doctor, admission status, or linking `user`).
 - **Success Response (`200 OK`):** Returns updated patient object with populated doctor.
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
+  ```
 
 #### 5. Delete Patient
 - **Method:** `DELETE`
@@ -316,7 +341,10 @@ Authorization: Bearer <your_jwt_token_here>
 #### 1. List Appointments (Filter & Paginate)
 - **Method:** `GET`
 - **Route:** `/api/appointments`
-- **Access:** Protected (doctor, admin)
+- **Access:** Protected (`protect` middleware)
+- **Ownership & Scoping:**
+  - **Admin & Doctor:** Returns paginated list of all appointments across the system.
+  - **Patient:** Automatically filtered to only appointments associated with the caller's linked `Patient` document (`{ patient: myPatient._id }`). If no linked profile exists, returns `{ appointments: [], total: 0, page: 1, pages: 0 }`.
 - **Query Parameters:**
   - `status`: `"pending"`, `"confirmed"`, `"completed"`, `"cancelled"`, or `"all"`.
   - `page`: Page index (default `1`).
@@ -354,13 +382,19 @@ Authorization: Bearer <your_jwt_token_here>
 #### 2. Get Appointment by ID
 - **Method:** `GET`
 - **Route:** `/api/appointments/:id`
-- **Access:** Protected
+- **Access:** Protected (`protect` middleware)
+- **Ownership & Access Control:**
+  - **Admin & Doctor:** Unrestricted access to any appointment.
+  - **Patient:** The appointment's `patient` ID must match the caller's linked patient record ID. Otherwise, returns `403 Forbidden` (`{ "message": "Access denied" }`).
 - **Success Response (`200 OK`):** Returns single appointment with populated patient and doctor contact fields.
+- **Error Responses:**
+  - `403 Forbidden`: `{ "message": "Access denied" }`
+  - `404 Not Found`: `{ "message": "Appointment not found" }`
 
 #### 3. Book New Appointment
 - **Method:** `POST`
 - **Route:** `/api/appointments`
-- **Access:** Protected
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Request Body:**
   ```json
   {
@@ -377,21 +411,33 @@ Authorization: Bearer <your_jwt_token_here>
   - `doctor`: Required ObjectId.
   - `date`: Valid ISO8601 date string.
 - **Success Response (`201 Created`):** Returns populated appointment document.
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
+  ```
 
 #### 4. Update Appointment Status / Details
 - **Method:** `PUT`
 - **Route:** `/api/appointments/:id`
-- **Access:** Protected
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Request Body:** e.g., `{ "status": "completed", "notes": "Prescription issued." }`
 - **Success Response (`200 OK`):** Returns updated appointment.
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
+  ```
 
 #### 5. Cancel / Delete Appointment
 - **Method:** `DELETE`
 - **Route:** `/api/appointments/:id`
-- **Access:** Protected
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Success Response (`200 OK`):**
   ```json
   { "message": "Appointment cancelled successfully" }
+  ```
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
   ```
 
 ---
@@ -401,8 +447,11 @@ Authorization: Bearer <your_jwt_token_here>
 #### 1. List Medical Records
 - **Method:** `GET`
 - **Route:** `/api/records`
-- **Access:** Protected
-- **Query Parameters:**
+- **Access:** Protected (`protect` middleware)
+- **Ownership & Scoping:**
+  - **Admin & Doctor:** Can view all records or filter by optional `?patientId=` query parameter.
+  - **Patient:** Restricted strictly to records where `patient = myPatient._id`. External `patientId` query parameter is ignored.
+- **Query Parameters (Admin & Doctor):**
   - `patientId` *(optional)*: Filter records for a specific patient.
 - **Success Response (`200 OK`):**
   ```json
@@ -432,13 +481,13 @@ Authorization: Bearer <your_jwt_token_here>
 #### 2. Get Record by ID
 - **Method:** `GET`
 - **Route:** `/api/records/:id`
-- **Access:** Protected
+- **Access:** Protected (`protect` middleware)
 - **Success Response (`200 OK`):** Populated medical record details.
 
 #### 3. Create Medical Record (with Optional File Attachment)
 - **Method:** `POST`
 - **Route:** `/api/records`
-- **Access:** Protected
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Content-Type:** `multipart/form-data`
 - **Form Fields:**
   - `patient` (text): MongoDB ObjectId of Patient (Required)
@@ -461,21 +510,33 @@ Authorization: Bearer <your_jwt_token_here>
     "createdAt": "2026-11-01T09:15:00.000Z"
   }
   ```
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
+  ```
 
 #### 4. Update Medical Record
 - **Method:** `PUT`
 - **Route:** `/api/records/:id`
-- **Access:** Protected
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Content-Type:** `multipart/form-data` or `application/json`
 - **Success Response (`200 OK`):** Updated medical record.
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
+  ```
 
 #### 5. Delete Medical Record
 - **Method:** `DELETE`
 - **Route:** `/api/records/:id`
-- **Access:** Protected
+- **Access:** Protected (`admin`, `doctor` – enforced via `authorize('admin', 'doctor')`)
 - **Success Response (`200 OK`):**
   ```json
   { "message": "Medical record deleted successfully" }
+  ```
+- **Error Response (`403 Forbidden`):**
+  ```json
+  { "message": "Role 'patient' is not authorized for this action" }
   ```
 
 #### 6. Download / View Report File

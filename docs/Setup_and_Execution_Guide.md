@@ -269,3 +269,7 @@ docker compose down
 ### Scenario 4: Uploads directory permission error
 - **Cause:** File system lacking write permission for uploads folder.
 - **Resolution:** CareBase automatically creates `backend/uploads/` via `fs.mkdirSync()` on startup. Ensure the operating system user has write privileges to the `backend/` directory.
+
+### Scenario 5: `500 - TypeError: next is not a function - /api/auth/register`
+- **Cause:** Mongoose 9.x changed async middleware behavior. Pre-save hooks defined as `async function (next)` receive a `SaveOptions` object as the first parameter rather than a callback function, causing calls to `next()` to throw `TypeError: next is not a function`.
+- **Resolution:** In `backend/models/User.js`, use native async function signature without `next`: `userSchema.pre('save', async function () { if (!this.isModified('password')) return; this.password = await bcrypt.hash(this.password, 10); });`. Never pass or call `next` in async Mongoose 9 pre-hooks.

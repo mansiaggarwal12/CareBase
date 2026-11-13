@@ -65,7 +65,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('carebase_user', JSON.stringify(user));
 
       dispatch({ type: 'LOGIN_SUCCESS', payload: { user, token } });
-      return { success: true };
+      return { success: true, role: user.role };
     } catch (err) {
       const message = err.response?.data?.message || 'Login failed';
       dispatch({ type: 'SET_ERROR', payload: message });
@@ -83,7 +83,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('carebase_user', JSON.stringify(user));
 
       dispatch({ type: 'LOGIN_SUCCESS', payload: { user, token } });
-      return { success: true };
+      return { success: true, role: user.role };
     } catch (err) {
       const message = err.response?.data?.message || 'Registration failed';
       dispatch({ type: 'SET_ERROR', payload: message });

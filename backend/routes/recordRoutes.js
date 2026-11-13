@@ -7,7 +7,7 @@ const {
   deleteRecord,
   downloadFile,
 } = require('../controllers/recordController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, authorize } = require('../middleware/authMiddleware');
 const upload = require('../middleware/uploadMiddleware');
 
 const router = express.Router();
@@ -19,12 +19,12 @@ router
   .route('/')
   .get(protect, getRecords)
   // single() means one file with field name 'reportFile'
-  .post(protect, upload.single('reportFile'), createRecord);
+  .post(protect, authorize('admin', 'doctor'), upload.single('reportFile'), createRecord);
 
 router
   .route('/:id')
   .get(protect, getRecordById)
-  .put(protect, upload.single('reportFile'), updateRecord)
-  .delete(protect, deleteRecord);
+  .put(protect, authorize('admin', 'doctor'), upload.single('reportFile'), updateRecord)
+  .delete(protect, authorize('admin', 'doctor'), deleteRecord);
 
 module.exports = router;

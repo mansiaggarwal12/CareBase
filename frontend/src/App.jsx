@@ -7,6 +7,7 @@ import Sidebar from './components/Sidebar';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import PatientDashboard from './pages/PatientDashboard';
 import Patients from './pages/Patients';
 import PatientForm from './pages/PatientForm';
 import PatientDetail from './pages/PatientDetail';
@@ -34,11 +35,11 @@ function AppRoutes() {
       {/* Public routes */}
       <Route
         path="/login"
-        element={user ? <Navigate to="/dashboard" replace /> : <Login />}
+        element={user ? <Navigate to={user.role === 'patient' ? '/patient-dashboard' : '/dashboard'} replace /> : <Login />}
       />
       <Route
         path="/register"
-        element={user ? <Navigate to="/dashboard" replace /> : <Register />}
+        element={user ? <Navigate to={user.role === 'patient' ? '/patient-dashboard' : '/dashboard'} replace /> : <Register />}
       />
 
       {/* Protected routes */}
@@ -48,6 +49,18 @@ function AppRoutes() {
           <ProtectedRoute>
             <AppLayout>
               <Dashboard />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Patient-only dashboard */}
+      <Route
+        path="/patient-dashboard"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <PatientDashboard />
             </AppLayout>
           </ProtectedRoute>
         }
@@ -132,8 +145,8 @@ function AppRoutes() {
       />
 
       {/* Default redirect */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to={user?.role === 'patient' ? '/patient-dashboard' : '/dashboard'} replace />} />
+      <Route path="*" element={<Navigate to={user?.role === 'patient' ? '/patient-dashboard' : '/dashboard'} replace />} />
     </Routes>
   );
 }

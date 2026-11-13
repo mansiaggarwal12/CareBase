@@ -3,8 +3,19 @@ const Patient = require('../models/Patient');
 const { getCache, setCache, deleteCache } = require('../config/redis');
 
 // GET /api/patients  — search, filter, paginate
+// Patient role: returns only their own linked record
 const getPatients = async (req, res, next) => {
   try {
+    // Patients can only see their own linked record
+    if (req.user.role === 'patient') {
+      const myRecord = await Patient.findOne({ user: req.user._id }).populate(
+        'assignedDoctor',
+        'name specialization'
+      );
+      const patients = myRecord ? [myRecord] : [];
+      return res.json({ patients, total: patients.length, page: 1, pages: 1 });
+    }
+
     const { name, isAdmitted, page = 1, limit = 10 } = req.query;
 
     const query = {};
@@ -40,6 +51,7 @@ const getPatients = async (req, res, next) => {
 };
 
 // GET /api/patients/:id
+// Patient role: only allowed if patient.user matches their userId
 const getPatientById = async (req, res, next) => {
   try {
     const patient = await Patient.findById(req.params.id).populate(
@@ -49,6 +61,15 @@ const getPatientById = async (req, res, next) => {
     if (!patient) {
       return res.status(404).json({ message: 'Patient not found' });
     }
+
+    // Patient role: block access to other patients' records
+    if (
+      req.user.role === 'patient' &&
+      patient.user?.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
     res.json(patient);
   } catch (error) {
     next(error);

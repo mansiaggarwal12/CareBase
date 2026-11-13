@@ -34,7 +34,7 @@ function Register() {
 
     const result = await register(form.name, form.email, form.password, form.role);
     if (result.success) {
-      navigate('/dashboard');
+      navigate(form.role === 'patient' ? '/patient-dashboard' : '/dashboard');
     } else {
       setFormError(result.message);
     }
@@ -93,6 +93,7 @@ function Register() {
             >
               <option value="doctor">Doctor</option>
               <option value="admin">Admin</option>
+              <option value="patient">Patient (Self Registration)</option>
             </select>
           </div>
 

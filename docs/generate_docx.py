@@ -212,6 +212,30 @@ def create_report_docx(md_path, docx_path):
     print(f"Report successfully saved to {docx_path}")
 
 if __name__ == '__main__':
-    md_file = r"d:\Mansi CU\5 sem\BE PROJECT 2.0\CareBase\docs\CareBase_Academic_Report.md"
-    docx_file = r"d:\Mansi CU\5 sem\BE PROJECT 2.0\CareBase\docs\CareBase_Academic_Report.docx"
-    create_report_docx(md_file, docx_file)
+    import sys
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    academic_dir = os.path.join(base_dir, 'academic')
+
+    if len(sys.argv) >= 3:
+        md_file = sys.argv[1]
+        docx_file = sys.argv[2]
+        create_report_docx(md_file, docx_file)
+    else:
+        # Default target: docs/academic/Academic_Project_Report.md -> docs/academic/CareBase_Academic_Report.docx
+        academic_md = os.path.join(academic_dir, "Academic_Project_Report.md")
+        academic_docx = os.path.join(academic_dir, "CareBase_Academic_Report.docx")
+        
+        if os.path.exists(academic_md):
+            create_report_docx(academic_md, academic_docx)
+            # Also keep root docs copy synchronized for backwards compatibility
+            legacy_docx = os.path.join(base_dir, "CareBase_Academic_Report.docx")
+            try:
+                import shutil
+                shutil.copyfile(academic_docx, legacy_docx)
+                print(f"Synchronized legacy copy at {legacy_docx}")
+            except Exception as e:
+                print(f"Notice: legacy copy sync skipped: {e}")
+        else:
+            legacy_md = os.path.join(base_dir, "CareBase_Academic_Report.md")
+            legacy_docx = os.path.join(base_dir, "CareBase_Academic_Report.docx")
+            create_report_docx(legacy_md, legacy_docx)

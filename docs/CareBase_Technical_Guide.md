@@ -25,19 +25,23 @@ Healthcare settings frequently suffer from:
 CareBase resolves these issues by consolidating patient data into a single, cloud-hosted MongoDB database accessed through a modern React web interface.
 
 ### Who Uses CareBase
-The application enforces two primary user personas via Role-Based Access Control (RBAC):
-- **Doctor / Clinical Staff:** Can view patient rosters, view diagnostic files, book and update appointment statuses, write clinical diagnoses, and upload medical test reports.
-- **System Administrator:** Possesses all doctor capabilities plus exclusive privileges to register/update doctor profiles, delete patient profiles, and manage system resources.
+The application enforces three distinct user personas via Role-Based Access Control (RBAC):
+- **Doctor / Clinical Staff:** Can view hospital-wide patient rosters, inspect diagnostic records, schedule and update appointment statuses, write clinical diagnoses, and upload medical test reports.
+- **System Administrator:** Possesses all doctor capabilities plus exclusive privileges to create, update, and delete doctor profiles, delete patient profiles, and manage clinical resources.
+- **Patient:** Can self-register an account, log in, and securely access their own personal health summary via `/patient-dashboard`. Patients can view their own profile, consultation history, assigned doctor, appointments, and diagnostic reports, while being strictly isolated from other patients' records.
 
 ### What Happens When a User Opens the Application
 1. The user navigates to `http://localhost:3000` in their web browser.
 2. The browser downloads the bundled React Single Page Application (SPA).
 3. The root component (`App.jsx`) initializes `AuthContext`.
-4. `AuthContext` inspects browser `localStorage` for an existing token (`carebase_token`).
-   - If a valid token exists, the user is automatically navigated to `/dashboard`.
+4. `AuthContext` inspects browser `localStorage` for an existing token (`carebase_token`) and user object (`carebase_user`).
+   - If a valid token exists, the user is navigated based on their role:
+     - Patients are routed to `/patient-dashboard`.
+     - Doctors and Administrators are routed to `/dashboard`.
    - If no token is found, the user is redirected to the `/login` view.
-5. On the dashboard, React sends an authenticated HTTP request (`GET /api/dashboard`) with the JWT in the `Authorization` header to the Express backend running on port 5000.
-6. Express verifies the token, queries MongoDB Atlas (or checks Redis), and responds with a JSON payload. React receives this JSON and updates its component state, rendering the interactive charts and cards.
+5. On `/dashboard` (Doctors/Admins), React sends an authenticated HTTP request (`GET /api/dashboard`) with the JWT in the `Authorization` header to the Express backend.
+6. On `/patient-dashboard` (Patients), React sends parallel requests (`GET /api/patients`, `GET /api/appointments?limit=5`, `GET /api/records`), where the backend scopes every response to the caller's linked patient record.
+7. Express verifies the token, queries MongoDB Atlas (or checks Redis for dashboard stats), and responds with JSON. React receives the data and updates component state.
 
 ```mermaid
 sequenceDiagram
@@ -139,16 +143,16 @@ CareBase/
 - **Dependencies:** `ioredis`.
 
 #### 5. `backend/models/User.js`
-- **What it contains:** Schema definition for user accounts (`name`, `email`, `password`, `role`), a `pre('save')` hook for bcrypt password hashing, and the `comparePassword` instance method.
-- **Why it exists:** Governs user identity, security, and permissions.
+- **What it contains:** Schema definition for user accounts (`name`, `email`, `password`, `role` supporting `['admin', 'doctor', 'patient']`), an async `pre('save')` hook for bcrypt password hashing (without legacy `next` callback parameters, preventing Mongoose 9 `SaveOptions` errors), and the `comparePassword` instance method.
+- **Why it exists:** Governs user identity, security, password hashing, and permissions.
 - **What happens if removed:** Authentication (registration, login, authorization) becomes impossible.
 - **Dependencies:** `mongoose`, `bcryptjs`.
 
 #### 6. `backend/models/Patient.js`
-- **What it contains:** Schema for patient records (`name`, `age`, `gender`, `contact`, `address`, `bloodGroup`, `medicalHistory`, `assignedDoctor`, `isAdmitted`), indexes on name and admission status, and an `ageCategory` virtual property.
-- **Why it exists:** Enforces schema structure and validation on patient medical records.
+- **What it contains:** Schema for patient records (`name`, `age`, `gender`, `contact`, `address`, `bloodGroup`, `medicalHistory`, `assignedDoctor`, `isAdmitted`, `user`), indexes on name and admission status, a sparse index on `user`, and an `ageCategory` virtual property. The `user` field links a clinical record to an authenticated `User` account for patient portal access.
+- **Why it exists:** Enforces schema structure, validation on patient medical records, and enables ownership isolation.
 - **What happens if removed:** The core patient management feature ceases to function.
-- **Dependencies:** `mongoose`, `Doctor` model reference.
+- **Dependencies:** `mongoose`, `Doctor` model reference, `User` model reference.
 
 #### 7. `backend/models/Doctor.js`
 - **What it contains:** Schema for doctors (`name`, `specialization`, `contact`, `email`, `experience`, `isAvailable`), a compound index on `{ name: 1, specialization: 1 }`, and virtual getter `experienceLabel`.
@@ -257,12 +261,29 @@ userSchema.pre('save', async function () {
 ```
 - **What it does:** Automatically intercepts document saves and hashes the plaintext password using bcrypt before persisting it to MongoDB.
 - **Why it is needed:** Guarantees that unhashed passwords are never written to the database, even if a developer forgets to hash it manually in a controller.
+- **Mongoose 9.x Compatibility Note:** In Mongoose 9+, asynchronous pre-save middleware returns a Promise instead of taking a `next` callback parameter. Calling `next()` in an `async` function results in a `500 - TypeError: next is not a function` error because Mongoose 9 passes `SaveOptions` as the first argument. The code uses native `async`/`await` without `next()`.
 - **Inputs:** The active Mongoose document (`this`).
 - **Output:** Sets `this.password` to a 60-character bcrypt hash string.
 - **Called by:** Triggered automatically whenever `user.save()` or `User.create()` is executed.
 - **If an error occurs:** Rejects the promise, aborting the save operation.
 
 ---
+
+### 2. Patient Data Isolation Logic (`backend/controllers/patientController.js`)
+```javascript
+// Patient role: returns only their own linked record
+if (req.user.role === 'patient') {
+  const myRecord = await Patient.findOne({ user: req.user._id }).populate(
+    'assignedDoctor',
+    'name specialization'
+  );
+  const patients = myRecord ? [myRecord] : [];
+  return res.json({ patients, total: patients.length, page: 1, pages: 1 });
+}
+```
+- **What it does:** Enforces strict privacy boundaries by checking the caller's role. If the caller is a patient, queries are automatically restricted to `{ user: req.user._id }`.
+- **Cross-Patient Protection (`getPatientById`):** In `getPatientById`, the server evaluates `patient.user?.toString() !== req.user._id.toString()`. If a patient attempts to access another record by tampering with URL parameters, the server responds with HTTP `403 Forbidden` (`{ "message": "Access denied" }`).
+- **Why it is needed:** Fulfills healthcare compliance requirements (e.g., HIPAA principles) ensuring patients can never inspect or alter other patients' medical histories.
 
 ### 2. JWT Generation & Verification (`backend/controllers/authController.js` & `backend/middleware/authMiddleware.js`)
 ```javascript

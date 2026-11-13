@@ -22,7 +22,9 @@ function Login() {
 
     const result = await login(email, password);
     if (result.success) {
-      navigate('/dashboard');
+      // AuthContext stores user; read role from returned data via the login result
+      // The user state updates asynchronously, so we pass role in result
+      navigate(result.role === 'patient' ? '/patient-dashboard' : '/dashboard');
     } else {
       setFormError(result.message);
     }

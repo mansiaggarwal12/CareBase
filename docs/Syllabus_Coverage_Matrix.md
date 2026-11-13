@@ -91,7 +91,7 @@ To maintain absolute academic integrity, coverage status is categorized into fiv
 | 4.13 | **JSON Web Token (JWT) Authentication** | Implemented | `backend/controllers/authController.js`, `backend/middleware/authMiddleware.js` | JWT signing with 7-day expiration (`jwt.sign`) and stateless verification (`jwt.verify`). | None |
 | 4.14 | **Password Hashing with Salt Rounds** | Implemented | `backend/models/User.js` | `bcryptjs.hash(password, 10)` in Mongoose pre-save middleware and `comparePassword()` method. | None |
 | 4.15 | **Route Protection Middleware** | Implemented | `backend/middleware/authMiddleware.js` | `protect` function checking Bearer token and attaching `req.user`. | None |
-| 4.16 | **Role-Based Access Control (RBAC)** | Implemented | `backend/middleware/authMiddleware.js` | `authorize('admin')` restricting doctor management and patient deletion. | None |
+| 4.16 | **Role-Based Access Control (RBAC)** | Implemented | `backend/middleware/authMiddleware.js`, `backend/controllers/patientController.js`, `backend/controllers/appointmentController.js`, `backend/controllers/recordController.js` | Three roles: `admin` (full access), `doctor` (clinical management), `patient` (own records only). `authorize('admin','doctor')` guards write routes; patient-scope filtering enforced in each controller. | None |
 | 4.17 | **Multipart File Upload Handling** | Implemented | `backend/middleware/uploadMiddleware.js`, `backend/controllers/recordController.js` | Multer disk storage, unique timestamp prefixing, MIME type filtering (PDF/Images), 5 MB cap. | None |
 
 ---

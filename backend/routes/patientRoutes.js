@@ -27,12 +27,12 @@ const patientValidation = [
 router
   .route('/')
   .get(protect, getPatients)
-  .post(protect, patientValidation, createPatient);
+  .post(protect, authorize('admin', 'doctor'), patientValidation, createPatient);
 
 router
   .route('/:id')
   .get(protect, getPatientById)
-  .put(protect, patientValidation, updatePatient)
+  .put(protect, authorize('admin', 'doctor'), patientValidation, updatePatient)
   .delete(protect, authorize('admin'), deletePatient);
 
 module.exports = router;

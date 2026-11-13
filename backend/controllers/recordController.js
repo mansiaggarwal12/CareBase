@@ -1,11 +1,23 @@
 const path = require('path');
 const MedicalRecord = require('../models/MedicalRecord');
+const Patient = require('../models/Patient');
 
 // GET /api/records
+// Patient role: returns only records linked to their patient document
 const getRecords = async (req, res, next) => {
   try {
-    const { patientId } = req.query;
-    const query = patientId ? { patient: patientId } : {};
+    let query = {};
+
+    if (req.user.role === 'patient') {
+      const myPatient = await Patient.findOne({ user: req.user._id });
+      if (!myPatient) {
+        return res.json([]);
+      }
+      query = { patient: myPatient._id };
+    } else {
+      const { patientId } = req.query;
+      if (patientId) query = { patient: patientId };
+    }
 
     const records = await MedicalRecord.find(query)
       .populate('patient', 'name age')

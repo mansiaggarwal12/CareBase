@@ -7,7 +7,7 @@ const {
   updateAppointment,
   deleteAppointment,
 } = require('../controllers/appointmentController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, authorize } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -16,6 +16,7 @@ router
   .get(protect, getAppointments)
   .post(
     protect,
+    authorize('admin', 'doctor'),
     [
       body('patient').notEmpty().withMessage('Patient is required'),
       body('doctor').notEmpty().withMessage('Doctor is required'),
@@ -27,7 +28,7 @@ router
 router
   .route('/:id')
   .get(protect, getAppointmentById)
-  .put(protect, updateAppointment)
-  .delete(protect, deleteAppointment);
+  .put(protect, authorize('admin', 'doctor'), updateAppointment)
+  .delete(protect, authorize('admin', 'doctor'), deleteAppointment);
 
 module.exports = router;
