@@ -1,0 +1,221 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { doctorsAPI } from '../../api/doctors';
+import { appointmentsAPI } from '../../api/appointments';
+import FormInput from '../../components/common/FormInput';
+import ErrorMessage from '../../components/common/ErrorMessage';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
+import Avatar from '../../components/common/Avatar';
+
+const DEFAULT_TIME_SLOTS = [
+  '09:00 AM',
+  '10:00 AM',
+  '11:00 AM',
+  '01:00 PM',
+  '02:00 PM',
+  '03:00 PM',
+  '04:00 PM',
+  '05:00 PM',
+];
+
+const BookAppointment = () => {
+  const { doctorId } = useParams();
+  const navigate = useNavigate();
+
+  const [doctor, setDoctor] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  const [form, setForm] = useState({
+    appointmentDate: '',
+    appointmentTime: DEFAULT_TIME_SLOTS[0],
+    reason: '',
+  });
+
+  useEffect(() => {
+    const fetchDoctor = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await doctorsAPI.getById(doctorId);
+        setDoctor(res.data.data || res.data);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to load doctor profile details');
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (doctorId) fetchDoctor();
+  }, [doctorId]);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.appointmentDate) {
+      setSubmitError('Please select a preferred appointment date');
+      return;
+    }
+    if (!form.reason.trim()) {
+      setSubmitError('Please specify the reason for your appointment');
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await appointmentsAPI.create({
+        doctorId,
+        appointmentDate: form.appointmentDate,
+        appointmentTime: form.appointmentTime,
+        reason: form.reason,
+      });
+
+      setSuccess(true);
+      setTimeout(() => {
+        navigate('/patient/appointments');
+      }, 2000);
+    } catch (err) {
+      setSubmitError(err.response?.data?.message || 'Failed to schedule appointment');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) return <LoadingSpinner />;
+
+  if (success) {
+    return (
+      <div className="max-w-md mx-auto text-center py-16 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+        <div className="text-5xl mb-4">🎉</div>
+        <h3 className="text-xl font-bold text-gray-800 mb-2">Appointment Requested!</h3>
+        <p className="text-gray-500 text-sm mb-4">
+          Your appointment booking with Dr.{' '}
+          {doctor?.userId?.name || doctor?.name || 'the specialist'} has been submitted and is
+          pending doctor confirmation.
+        </p>
+        <p className="text-xs text-primary-600 font-medium">Redirecting to your appointments...</p>
+      </div>
+    );
+  }
+
+  const doctorName = doctor?.userId?.name || doctor?.name || 'Doctor';
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="flex items-center space-x-2">
+        <button
+          onClick={() => navigate('/patient/doctors')}
+          className="text-gray-500 hover:text-gray-700 text-sm flex items-center space-x-1"
+        >
+          <span>←</span>
+          <span>Back to Browse Doctors</span>
+        </button>
+      </div>
+
+      <ErrorMessage message={error} />
+      <ErrorMessage message={submitError} />
+
+      {doctor && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
+          <Avatar name={doctorName} size="xl" src={doctor.userId?.profileImage} />
+          <div className="flex-1">
+            <h2 className="text-xl font-bold text-gray-800">{doctorName}</h2>
+            <p className="text-primary-600 font-medium text-sm">
+              {doctor.specialization || 'Specialist'}
+            </p>
+            <p className="text-xs text-gray-500 mt-1">{doctor.qualification}</p>
+            <div className="flex flex-wrap gap-4 text-xs text-gray-600 mt-3 pt-3 border-t border-gray-100">
+              <div>
+                <span className="text-gray-400">Experience:</span>{' '}
+                <span className="font-semibold text-gray-700">{doctor.experience ?? 0} yrs</span>
+              </div>
+              <div>
+                <span className="text-gray-400">Consultation Fee:</span>{' '}
+                <span className="font-semibold text-green-700">
+                  ${doctor.consultationFee ?? 0}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 className="text-base font-semibold text-gray-800 mb-4">Book Your Appointment</h3>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormInput
+              label="Select Date"
+              name="appointmentDate"
+              type="date"
+              value={form.appointmentDate}
+              onChange={handleChange}
+              min={todayStr}
+              required
+            />
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Preferred Time Slot <span className="text-red-500">*</span>
+              </label>
+              <select
+                name="appointmentTime"
+                value={form.appointmentTime}
+                onChange={handleChange}
+                className="input-field"
+                required
+              >
+                {DEFAULT_TIME_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <FormInput
+            label="Reason for Visit / Chief Complaint"
+            name="reason"
+            type="textarea"
+            rows={4}
+            value={form.reason}
+            onChange={handleChange}
+            placeholder="Please detail your symptoms, medical concerns, or reasons for this consultation..."
+            required
+          />
+
+          <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => navigate('/patient/doctors')}
+              className="btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-primary flex items-center space-x-2"
+            >
+              {submitting && (
+                <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+              )}
+              <span>{submitting ? 'Booking...' : 'Confirm Appointment'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default BookAppointment;

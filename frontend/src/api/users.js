@@ -1,0 +1,10 @@
+import api from './axios';
+
+export const usersAPI = {
+  getAll: (params) => api.get('/users', { params }),
+  getById: (id) => api.get(`/users/${id}`),
+  update: (id, data) => api.put(`/users/${id}`, data),
+  delete: (id) => api.delete(`/users/${id}`),
+  toggleActive: (id) => api.patch(`/users/${id}/toggle-active`),
+  updateMyProfile: (data) => api.put('/users/me', data),
+};

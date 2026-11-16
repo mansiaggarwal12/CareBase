@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+# Environment files
+.env
+# Build outputs
+dist/
+build/
+# Logs
+logs/
+*.log
+# Uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+# OS files
+.DS_Store
+Thumbs.db
+# IDE files
+.idea/
+.vscode/
+*.swp
