@@ -8,6 +8,7 @@ async function runDoctorTests() {
   const testCleanup = {
     userIds: [],
     doctorIds: [],
+    userEmails: [],
   };
 
   function assert(condition, testName, details = '') {
@@ -106,6 +107,7 @@ async function runDoctorTests() {
 
     // TEST 9: Admin can create doctor with valid data
     const testDocEmail = `test_qa_doc_${Date.now()}@carebase.com`;
+    testCleanup.userEmails.push(testDocEmail);
     const adminCreateRes = await fetch(`${BASE_URL}/doctors`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
@@ -153,12 +155,14 @@ async function runDoctorTests() {
     assert(duplicateEmailRes.status === 400, 'Duplicate doctor email rejected with 400 Bad Request');
 
     // TEST 11: Doctor creation validation - negative experience and negative fee
+    const invalidFeeEmail = `test_qa_badfee_${Date.now()}@carebase.com`;
+    testCleanup.userEmails.push(invalidFeeEmail);
     const invalidFeeRes = await fetch(`${BASE_URL}/doctors`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
       body: JSON.stringify({
         name: 'Dr. Invalid Fee',
-        email: `test_qa_badfee_${Date.now()}@carebase.com`,
+        email: invalidFeeEmail,
         password: 'DoctorSecure@123',
         specialization: 'Dermatology',
         qualification: 'MD',
@@ -171,12 +175,14 @@ async function runDoctorTests() {
     assert(invalidFeeRes.status === 400, 'Doctor creation with negative experience or fee rejected with 400');
 
     // TEST 12: Doctor creation validation - invalid availability times (endTime < startTime)
+    const invalidAvailEmail = `test_qa_badavail_${Date.now()}@carebase.com`;
+    testCleanup.userEmails.push(invalidAvailEmail);
     const invalidAvailRes = await fetch(`${BASE_URL}/doctors`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
       body: JSON.stringify({
         name: 'Dr. Invalid Avail',
-        email: `test_qa_badavail_${Date.now()}@carebase.com`,
+        email: invalidAvailEmail,
         password: 'DoctorSecure@123',
         specialization: 'Dermatology',
         qualification: 'MD',
@@ -306,11 +312,7 @@ async function runDoctorTests() {
         await Doctor.deleteMany({ _id: { $in: testCleanup.doctorIds } });
         console.log(`Cleaned up ${testCleanup.doctorIds.length} test doctor records.`);
       }
-      // Also clean up any accidental test_qa users
-      const deletedQA = await User.deleteMany({ email: { $regex: '^test_qa_' } });
-      if (deletedQA.deletedCount > 0) {
-        console.log(`Cleaned up ${deletedQA.deletedCount} stray test_qa_ users.`);
-      }
+      await User.deleteMany({ email: { $in: testCleanup.userEmails } });
     } catch (cleanupErr) {
       console.error('Cleanup error:', cleanupErr);
     }

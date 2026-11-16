@@ -9,6 +9,7 @@ async function runPatientTests() {
     userIds: [],
     patientIds: [],
     appointmentIds: [],
+    userEmails: [],
   };
 
   function assert(condition, testName, details = '') {
@@ -160,12 +161,14 @@ async function runPatientTests() {
     // Create an unassigned patient or check a doctor who has no appointment with Jane Smith
     // Check doctor2 (Dr. Michael Chen) with a patient they have no appointments with
     // Let's create a temporary unassigned patient
+    const unrelatedPatientEmail = `test_qa_unrelated_${Date.now()}@carebase.com`;
+    testCleanup.userEmails.push(unrelatedPatientEmail);
     const unassignedPatientRegister = await fetch(`${BASE_URL}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: 'Unrelated Patient',
-        email: `test_qa_unrelated_${Date.now()}@carebase.com`,
+        email: unrelatedPatientEmail,
         password: 'PatientSecure@123',
         phone: '+12025550123',
         role: 'patient',
@@ -255,8 +258,7 @@ async function runPatientTests() {
       if (testCleanup.patientIds.length > 0) {
         await Patient.deleteMany({ _id: { $in: testCleanup.patientIds } });
       }
-      const deletedQA = await User.deleteMany({ email: { $regex: '^test_qa_' } });
-      console.log(`Cleaned up test users (${deletedQA.deletedCount} stray).`);
+      await User.deleteMany({ email: { $in: testCleanup.userEmails } });
     } catch (cleanupErr) {
       console.error('Cleanup error:', cleanupErr);
     }
