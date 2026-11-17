@@ -22,7 +22,8 @@ const MyPrescriptions = () => {
       const res = await prescriptionsAPI.getMyPrescriptions({
         page,
         limit: 10,
-        sort: '-createdAt',
+        sort: 'createdAt',
+        order: 'desc',
       });
       const d = res.data;
       setPrescriptions(d.data || d || []);

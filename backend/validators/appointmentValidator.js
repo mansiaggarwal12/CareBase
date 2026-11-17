@@ -13,8 +13,14 @@ export const getAppointmentsValidator = [
 
   query('sort')
     .optional()
-    .isIn(['appointmentDate', 'appointmentTime', 'status', 'createdAt', 'updatedAt'])
-    .withMessage('Invalid sort field'),
+    .custom((val) => {
+      const field = val.startsWith('-') ? val.slice(1) : val;
+      const allowed = ['appointmentDate', 'appointmentTime', 'status', 'createdAt', 'updatedAt'];
+      if (!allowed.includes(field)) {
+        throw new Error('Invalid sort field');
+      }
+      return true;
+    }),
 
   query('order')
     .optional()
@@ -52,6 +58,18 @@ export const createAppointmentValidator = [
   body('appointmentTime')
     .notEmpty()
     .withMessage('Appointment time is required')
+    .customSanitizer((value) => {
+      if (typeof value !== 'string') return value;
+      const trimmed = value.trim();
+      const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+      if (!match) return trimmed;
+      let hours = parseInt(match[1], 10);
+      const minutes = match[2];
+      const modifier = match[3] ? match[3].toUpperCase() : null;
+      if (modifier === 'PM' && hours < 12) hours += 12;
+      if (modifier === 'AM' && hours === 12) hours = 0;
+      return `${String(hours).padStart(2, '0')}:${minutes}`;
+    })
     .matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/)
     .withMessage('Time must be in HH:MM format'),
 

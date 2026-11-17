@@ -8,14 +8,14 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import Avatar from '../../components/common/Avatar';
 
 const DEFAULT_TIME_SLOTS = [
-  '09:00 AM',
-  '10:00 AM',
-  '11:00 AM',
-  '01:00 PM',
-  '02:00 PM',
-  '03:00 PM',
-  '04:00 PM',
-  '05:00 PM',
+  { value: '09:00', label: '09:00 AM' },
+  { value: '10:00', label: '10:00 AM' },
+  { value: '11:00', label: '11:00 AM' },
+  { value: '13:00', label: '01:00 PM' },
+  { value: '14:00', label: '02:00 PM' },
+  { value: '15:00', label: '03:00 PM' },
+  { value: '16:00', label: '04:00 PM' },
+  { value: '17:00', label: '05:00 PM' },
 ];
 
 const BookAppointment = () => {
@@ -31,7 +31,7 @@ const BookAppointment = () => {
 
   const [form, setForm] = useState({
     appointmentDate: '',
-    appointmentTime: DEFAULT_TIME_SLOTS[0],
+    appointmentTime: DEFAULT_TIME_SLOTS[0].value,
     reason: '',
   });
 
@@ -150,6 +150,19 @@ const BookAppointment = () => {
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-base font-semibold text-gray-800 mb-4">Book Your Appointment</h3>
 
+        {doctor?.availability && doctor.availability.length > 0 && (
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
+            <span className="font-semibold block mb-1">Doctor's Regular Working Schedule:</span>
+            <div className="flex flex-wrap gap-2">
+              {doctor.availability.map((av, idx) => (
+                <span key={idx} className="bg-white px-2 py-0.5 rounded shadow-xs border border-blue-200">
+                  {av.day}: {av.startTime} - {av.endTime}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormInput
@@ -174,8 +187,8 @@ const BookAppointment = () => {
                 required
               >
                 {DEFAULT_TIME_SLOTS.map((slot) => (
-                  <option key={slot} value={slot}>
-                    {slot}
+                  <option key={slot.value} value={slot.value}>
+                    {slot.label}
                   </option>
                 ))}
               </select>

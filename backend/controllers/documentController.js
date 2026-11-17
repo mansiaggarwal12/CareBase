@@ -88,7 +88,12 @@ export const getAllDocuments = asyncHandler(async (req, res) => {
   const requestedLimit = parseInt(req.query.limit, 10) || 10;
   const limit = Math.min(Math.max(requestedLimit, 1), 100);
   const skip = (page - 1) * limit;
-  const { documentType, sort = 'createdAt', order = 'desc' } = req.query;
+  let { documentType, sort = 'createdAt', order = 'desc' } = req.query;
+
+  if (typeof sort === 'string' && sort.startsWith('-')) {
+    sort = sort.slice(1);
+    order = 'desc';
+  }
 
   const allowedSortFields = ['createdAt', 'updatedAt', 'fileName', 'documentType'];
   if (sort && !allowedSortFields.includes(sort)) {

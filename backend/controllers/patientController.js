@@ -30,7 +30,7 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
 
   const allowedFields = ['dateOfBirth', 'gender', 'bloodGroup', 'address', 'medicalHistory'];
   allowedFields.forEach((field) => {
-    if (req.body[field] !== undefined) patient[field] = req.body[field];
+    if (req.body[field] !== undefined && req.body[field] !== '') patient[field] = req.body[field];
   });
   await patient.save();
 
@@ -58,7 +58,12 @@ export const getAllPatients = asyncHandler(async (req, res) => {
   const requestedLimit = parseInt(req.query.limit, 10) || 10;
   const limit = Math.min(Math.max(requestedLimit, 1), 100);
   const skip = (page - 1) * limit;
-  const { search, sort = 'createdAt', order = 'desc' } = req.query;
+  let { search, sort = 'createdAt', order = 'desc' } = req.query;
+
+  if (typeof sort === 'string' && sort.startsWith('-')) {
+    sort = sort.slice(1);
+    order = 'desc';
+  }
 
   const allowedSortFields = ['createdAt', 'updatedAt'];
   if (sort && !allowedSortFields.includes(sort)) {
@@ -156,7 +161,7 @@ export const updatePatient = asyncHandler(async (req, res) => {
   const allowedFields = ['dateOfBirth', 'gender', 'bloodGroup', 'address', 'medicalHistory'];
   const updateData = {};
   allowedFields.forEach((field) => {
-    if (req.body[field] !== undefined) updateData[field] = req.body[field];
+    if (req.body[field] !== undefined && req.body[field] !== '') updateData[field] = req.body[field];
   });
 
   const updated = await Patient.findByIdAndUpdate(req.params.id, updateData, {
@@ -164,7 +169,17 @@ export const updatePatient = asyncHandler(async (req, res) => {
     runValidators: true,
   }).populate('userId', 'name email phone');
 
-  res.json({ success: true, message: 'Patient updated successfully', data: updated });
+  if (req.body.name || req.body.phone) {
+    const User = (await import('../models/User.js')).default;
+    await User.findByIdAndUpdate(patient.userId, {
+      ...(req.body.name && { name: req.body.name }),
+      ...(req.body.phone && { phone: req.body.phone }),
+    });
+  }
+
+  const refetched = await Patient.findById(req.params.id).populate('userId', 'name email phone profileImage');
+
+  res.json({ success: true, message: 'Patient updated successfully', data: refetched });
 });
 
 // @desc    Get patient medical history with appointments + prescriptions
