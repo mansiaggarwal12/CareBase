@@ -81,7 +81,13 @@ const BookAppointment = () => {
         navigate('/patient/appointments');
       }, 2000);
     } catch (err) {
-      setSubmitError(err.response?.data?.message || 'Failed to schedule appointment');
+      const resp = err.response?.data;
+      let msg = resp?.message || 'Failed to schedule appointment';
+      if (resp?.errors && Array.isArray(resp.errors) && resp.errors.length > 0) {
+        const errorList = resp.errors.map((e) => e.message || e.msg).filter(Boolean).join(', ');
+        if (errorList) msg = errorList;
+      }
+      setSubmitError(msg);
     } finally {
       setSubmitting(false);
     }

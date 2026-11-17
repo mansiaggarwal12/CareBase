@@ -46,10 +46,11 @@ export const createAppointmentValidator = [
     .isISO8601()
     .withMessage('Please provide a valid date')
     .custom((value) => {
-      const date = new Date(value);
+      const [year, month, day] = value.split('T')[0].split('-').map(Number);
+      const inputDate = new Date(year, month - 1, day);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      if (date < today) {
+      if (inputDate < today) {
         throw new Error('Appointment date cannot be in the past');
       }
       return true;
@@ -61,7 +62,7 @@ export const createAppointmentValidator = [
     .customSanitizer((value) => {
       if (typeof value !== 'string') return value;
       const trimmed = value.trim();
-      const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+      const match = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
       if (!match) return trimmed;
       let hours = parseInt(match[1], 10);
       const minutes = match[2];
@@ -77,8 +78,8 @@ export const createAppointmentValidator = [
     .trim()
     .notEmpty()
     .withMessage('Reason for appointment is required')
-    .isLength({ min: 5, max: 500 })
-    .withMessage('Reason must be between 5 and 500 characters'),
+    .isLength({ min: 2, max: 500 })
+    .withMessage('Reason must be between 2 and 500 characters'),
 ];
 
 export const updateStatusValidator = [
