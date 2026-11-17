@@ -34,17 +34,17 @@ export const createAppointment = asyncHandler(async (req, res) => {
 
   // Check doctor availability schedule if defined
   if (doctor.availability && doctor.availability.length > 0) {
-    const dateObj = new Date(appointmentDate);
+    const [year, month, day] = appointmentDate.split('T')[0].split('-').map(Number);
+    const dateObj = new Date(year, month - 1, day);
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const utcDay = dayNames[dateObj.getUTCDay()];
-    const localDay = dayNames[dateObj.getDay()];
+    const selectedDay = dayNames[dateObj.getDay()];
 
     const matchingSlots = doctor.availability.filter(
-      (slot) => slot.day === utcDay || slot.day === localDay
+      (slot) => slot.day === selectedDay
     );
 
     if (matchingSlots.length === 0) {
-      throw new ApiError(400, `Doctor is not available on ${utcDay}s`);
+      throw new ApiError(400, `Doctor is not available on ${selectedDay}s`);
     }
 
     const isWithinHours = matchingSlots.some((slot) => {
@@ -57,7 +57,7 @@ export const createAppointment = asyncHandler(async (req, res) => {
         .join(', ');
       throw new ApiError(
         400,
-        `Doctor is only available between ${availableTimes} on ${utcDay}s`
+        `Doctor is only available between ${availableTimes} on ${selectedDay}s`
       );
     }
   }
