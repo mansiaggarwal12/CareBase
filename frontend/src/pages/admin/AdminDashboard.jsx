@@ -20,8 +20,8 @@ const AdminDashboard = () => {
       try {
         const [statsRes, apptRes, usersRes] = await Promise.all([
           dashboardAPI.getStats(),
-          appointmentsAPI.getAll({ limit: 5, sort: '-createdAt' }),
-          usersAPI.getAll({ limit: 5, sort: '-createdAt' }),
+          appointmentsAPI.getAll({ limit: 5, sort: 'createdAt', order: 'desc' }),
+          usersAPI.getAll({ limit: 5, sort: 'createdAt', order: 'desc' }),
         ]);
         setStats(statsRes.data.data || statsRes.data);
         setRecentAppointments(apptRes.data.data || apptRes.data || []);

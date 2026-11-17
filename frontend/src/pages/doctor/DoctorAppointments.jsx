@@ -26,7 +26,8 @@ const DoctorAppointments = () => {
         page,
         limit: 10,
         status: statusFilter || undefined,
-        sort: '-appointmentDate',
+        sort: 'appointmentDate',
+        order: 'desc',
       });
       const d = res.data;
       setAppointments(d.data || d || []);

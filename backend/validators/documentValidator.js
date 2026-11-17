@@ -13,8 +13,14 @@ export const getDocumentsValidator = [
 
   query('sort')
     .optional()
-    .isIn(['createdAt', 'updatedAt', 'fileName', 'documentType'])
-    .withMessage('Invalid sort field'),
+    .custom((val) => {
+      const field = val.startsWith('-') ? val.slice(1) : val;
+      const allowed = ['createdAt', 'updatedAt', 'fileName', 'documentType'];
+      if (!allowed.includes(field)) {
+        throw new Error('Invalid sort field');
+      }
+      return true;
+    }),
 
   query('order')
     .optional()
