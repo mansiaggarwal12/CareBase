@@ -13,8 +13,14 @@ export const getDoctorsValidator = [
 
   query('sort')
     .optional()
-    .isIn(['specialization', 'experience', 'consultationFee', 'createdAt', 'updatedAt'])
-    .withMessage('Invalid sort field'),
+    .custom((val) => {
+      const field = val.startsWith('-') ? val.slice(1) : val;
+      const allowed = ['specialization', 'experience', 'consultationFee', 'createdAt', 'updatedAt'];
+      if (!allowed.includes(field)) {
+        throw new Error('Invalid sort field');
+      }
+      return true;
+    }),
 
   query('order')
     .optional()

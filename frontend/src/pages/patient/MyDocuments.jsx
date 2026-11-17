@@ -33,7 +33,8 @@ const MyDocuments = () => {
       const res = await documentsAPI.getMyDocuments({
         page,
         limit: 10,
-        sort: '-createdAt',
+        sort: 'createdAt',
+        order: 'desc',
       });
       const d = res.data;
       setDocuments(d.data || d || []);
@@ -67,6 +68,7 @@ const MyDocuments = () => {
     setUploadSuccess('');
 
     const formData = new FormData();
+    formData.append('file', file);
     formData.append('document', file);
     formData.append('documentType', documentType);
 

@@ -13,7 +13,12 @@ export const getAllDoctors = asyncHandler(async (req, res) => {
   const requestedLimit = parseInt(req.query.limit, 10) || 10;
   const limit = Math.min(Math.max(requestedLimit, 1), 100);
   const skip = (page - 1) * limit;
-  const { search, sort = 'createdAt', order = 'desc', userId } = req.query;
+  let { search, sort = 'createdAt', order = 'desc', userId } = req.query;
+
+  if (typeof sort === 'string' && sort.startsWith('-')) {
+    sort = sort.slice(1);
+    order = 'desc';
+  }
 
   const allowedSortFields = ['specialization', 'experience', 'consultationFee', 'createdAt', 'updatedAt'];
   if (sort && !allowedSortFields.includes(sort)) {

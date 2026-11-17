@@ -78,14 +78,21 @@ const DoctorProfile = () => {
     setSubmitError('');
     setSuccess('');
     try {
-      await doctorsAPI.update(profile._id, {
+      const updatePayload = {
         specialization: form.specialization,
         qualification: form.qualification,
         experience: Number(form.experience) || 0,
         consultationFee: Number(form.consultationFee) || 0,
         biography: form.biography,
         availability: form.availability,
-      });
+      };
+      const res = await doctorsAPI.update(profile._id, updatePayload);
+      const updatedDoc = res.data?.data || res.data;
+      if (updatedDoc) {
+        setProfile(updatedDoc);
+      } else {
+        setProfile((prev) => ({ ...prev, ...updatePayload }));
+      }
       setSuccess('Profile updated successfully!');
       setEditing(false);
     } catch (err) {

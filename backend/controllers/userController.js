@@ -9,18 +9,24 @@ import Patient from '../models/Patient.js';
 // @access  Private/Admin
 export const getAllUsers = asyncHandler(async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-const requestedLimit = parseInt(req.query.limit, 10) || 10;
-const limit = Math.min(Math.max(requestedLimit, 1), 100);
-const skip = (page - 1) * limit;
-const { search, role, sort = 'createdAt', order = 'desc' } = req.query;
-if (role && !['admin', 'doctor', 'patient'].includes(role)) {
-  throw new ApiError(400, 'Invalid user role filter');
-}
-const allowedSortFields = ['name', 'email', 'role', 'createdAt', 'updatedAt'];
+  const requestedLimit = parseInt(req.query.limit, 10) || 10;
+  const limit = Math.min(Math.max(requestedLimit, 1), 100);
+  const skip = (page - 1) * limit;
+  let { search, role, sort = 'createdAt', order = 'desc' } = req.query;
 
-if (!allowedSortFields.includes(sort)) {
-  throw new ApiError(400, 'Invalid sort field');
-}
+  if (typeof sort === 'string' && sort.startsWith('-')) {
+    sort = sort.slice(1);
+    order = 'desc';
+  }
+
+  if (role && !['admin', 'doctor', 'patient'].includes(role)) {
+    throw new ApiError(400, 'Invalid user role filter');
+  }
+  const allowedSortFields = ['name', 'email', 'role', 'createdAt', 'updatedAt'];
+
+  if (!allowedSortFields.includes(sort)) {
+    throw new ApiError(400, 'Invalid sort field');
+  }
 
 if (!['asc', 'desc'].includes(order)) {
   throw new ApiError(400, 'Invalid sort order');

@@ -102,14 +102,13 @@ const PatientProfile = () => {
     setSubmitError('');
     setSuccess('');
     try {
-      const payload = {
-        phone: form.phone,
-        dateOfBirth: form.dateOfBirth || null,
-        gender: form.gender,
-        bloodGroup: form.bloodGroup,
-        address: form.address,
-        medicalHistory: form.medicalHistory,
-      };
+      const payload = {};
+      if (form.phone && form.phone.trim()) payload.phone = form.phone.trim();
+      if (form.dateOfBirth) payload.dateOfBirth = form.dateOfBirth;
+      if (form.gender) payload.gender = form.gender;
+      if (form.bloodGroup) payload.bloodGroup = form.bloodGroup;
+      if (form.address && form.address.trim()) payload.address = form.address.trim();
+      if (Array.isArray(form.medicalHistory)) payload.medicalHistory = form.medicalHistory;
 
       let res;
       if (profile?._id) {
@@ -118,7 +117,13 @@ const PatientProfile = () => {
         res = await patientsAPI.updateMyProfile(payload);
       }
 
-      setProfile((prev) => ({ ...prev, ...payload }));
+      const updatedData = res.data?.data || res.data;
+      if (updatedData) {
+        setProfile(updatedData);
+      } else {
+        setProfile((prev) => ({ ...prev, ...payload }));
+      }
+
       if (form.phone && form.phone !== user?.phone) {
         updateUser({ phone: form.phone });
       }
