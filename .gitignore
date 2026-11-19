@@ -34,3 +34,11 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Academic files and documentation
+docs/academic/
+*academic*
+*Academic*
+*Syllabus*
+*Viva*
+*.docx
