@@ -28,7 +28,7 @@ export const getAppointmentsValidator = [
     .withMessage('Invalid sort order'),
 
   query('status')
-    .optional()
+    .optional({ values: 'falsy' })
     .isIn(['pending', 'approved', 'rejected', 'completed', 'cancelled'])
     .withMessage('Invalid status filter value'),
 ];

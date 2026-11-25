@@ -19,8 +19,12 @@ const ManageAppointments = () => {
 
   const fetchAppointments = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
-      const res = await appointmentsAPI.getAll({ page, limit: 10, status: statusFilter, date: dateFilter });
+      const params = { page, limit: 10 };
+      if (statusFilter) params.status = statusFilter;
+      if (dateFilter) params.date = dateFilter;
+      const res = await appointmentsAPI.getAll(params);
       const d = res.data;
       setAppointments(d.data || d || []);
       setTotalPages(d.totalPages || 1);
