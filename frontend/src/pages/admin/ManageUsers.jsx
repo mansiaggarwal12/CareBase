@@ -25,7 +25,10 @@ const ManageUsers = () => {
     setLoading(true);
     setError('');
     try {
-      const res = await usersAPI.getAll({ page, limit: 10, search: debouncedSearch, role: roleFilter });
+      const params = { page, limit: 10 };
+      if (debouncedSearch) params.search = debouncedSearch;
+      if (roleFilter) params.role = roleFilter;
+      const res = await usersAPI.getAll(params);
       const d = res.data;
       setUsers(d.data || d || []);
       setTotalPages(d.totalPages || Math.ceil((d.total || 0) / 10) || 1);

@@ -33,8 +33,11 @@ const ManageDoctors = () => {
 
   const fetchDoctors = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
-      const res = await doctorsAPI.getAll({ page, limit: 10, search: debouncedSearch });
+      const params = { page, limit: 10 };
+      if (debouncedSearch) params.search = debouncedSearch;
+      const res = await doctorsAPI.getAll(params);
       const d = res.data;
       setDoctors(d.data || d || []);
       setTotalPages(d.totalPages || 1);

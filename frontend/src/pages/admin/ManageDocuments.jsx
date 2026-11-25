@@ -14,6 +14,7 @@ const ManageDocuments = () => {
 
   const fetchDocuments = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const res = await documentsAPI.getAll({ page, limit: 10 });
       const d = res.data;

@@ -144,7 +144,7 @@ export const getUsersValidator = [
     .withMessage('Search cannot exceed 100 characters'),
 
   query('role')
-    .optional()
+    .optional({ values: 'falsy' })
     .isIn(['admin', 'doctor', 'patient'])
     .withMessage('Invalid user role filter'),
 

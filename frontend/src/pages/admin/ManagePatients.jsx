@@ -21,8 +21,11 @@ const ManagePatients = () => {
 
   const fetchPatients = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
-      const res = await patientsAPI.getAll({ page, limit: 10, search: debouncedSearch });
+      const params = { page, limit: 10 };
+      if (debouncedSearch) params.search = debouncedSearch;
+      const res = await patientsAPI.getAll(params);
       const d = res.data;
       setPatients(d.data || d || []);
       setTotalPages(d.totalPages || 1);
