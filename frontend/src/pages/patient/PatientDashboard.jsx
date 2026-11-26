@@ -46,8 +46,8 @@ const PatientDashboard = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800">Welcome to CareBase</h2>
-          <p className="text-sm text-gray-500">Track and manage your healthcare journey in one place.</p>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">Welcome to CareBase</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">Track and manage your healthcare journey in one place.</p>
         </div>
         <Link to="/patient/doctors" className="btn-primary flex items-center space-x-2 text-sm shadow">
           <span>📅</span>
@@ -84,10 +84,10 @@ const PatientDashboard = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Upcoming Appointments */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-800 text-base flex items-center space-x-2">
+              <h3 className="font-semibold text-gray-800 dark:text-slate-100 text-base flex items-center space-x-2">
                 <span>🗓️</span>
                 <span>Upcoming Appointments</span>
               </h3>
@@ -103,23 +103,23 @@ const PatientDashboard = () => {
                 {upcomingAppointments.map((appt) => (
                   <div
                     key={appt._id}
-                    className="p-3.5 rounded-lg border border-gray-100 bg-gray-50 flex items-center justify-between hover:bg-gray-100 transition"
+                    className="p-3.5 rounded-lg border border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/60 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-slate-800 transition"
                   >
                     <div>
-                      <p className="font-semibold text-gray-800 text-sm">
+                      <p className="font-semibold text-gray-800 dark:text-slate-100 text-sm">
                         Dr. {appt.doctorId?.userId?.name || appt.doctorName || 'Doctor'}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-slate-400">
                         {appt.doctorId?.specialization || 'General Consultation'} • {appt.reason}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs font-semibold text-gray-700">
+                      <p className="text-xs font-semibold text-gray-700 dark:text-slate-200">
                         {appt.appointmentDate
                           ? new Date(appt.appointmentDate).toLocaleDateString()
                           : '--'}
                       </p>
-                      <p className="text-xs text-gray-400 mb-1">{appt.appointmentTime}</p>
+                      <p className="text-xs text-gray-400 dark:text-slate-500 mb-1">{appt.appointmentTime}</p>
                       <Badge status={appt.status} />
                     </div>
                   </div>
@@ -130,10 +130,10 @@ const PatientDashboard = () => {
         </div>
 
         {/* Recent Prescriptions */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-800 text-base flex items-center space-x-2">
+              <h3 className="font-semibold text-gray-800 dark:text-slate-100 text-base flex items-center space-x-2">
                 <span>💊</span>
                 <span>Recent Prescriptions</span>
               </h3>
@@ -149,16 +149,16 @@ const PatientDashboard = () => {
                 {recentPrescriptions.map((rx) => (
                   <div
                     key={rx._id}
-                    className="p-3.5 rounded-lg border border-gray-100 bg-gray-50 flex items-center justify-between hover:bg-gray-100 transition"
+                    className="p-3.5 rounded-lg border border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/60 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-slate-800 transition"
                   >
                     <div>
-                      <p className="font-semibold text-gray-800 text-sm">{rx.diagnosis}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="font-semibold text-gray-800 dark:text-slate-100 text-sm">{rx.diagnosis}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">
                         Prescribed by Dr. {rx.doctorId?.userId?.name || 'Doctor'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-gray-600 dark:text-slate-300">
                         {rx.createdAt ? new Date(rx.createdAt).toLocaleDateString() : '--'}
                       </p>
                       <span className="text-xs bg-primary-100 text-primary-700 font-medium px-2 py-0.5 rounded-full inline-block mt-1">

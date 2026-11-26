@@ -97,10 +97,10 @@ const BookAppointment = () => {
 
   if (success) {
     return (
-      <div className="max-w-md mx-auto text-center py-16 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+      <div className="max-w-md mx-auto text-center py-16 bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800">
         <div className="text-5xl mb-4">🎉</div>
-        <h3 className="text-xl font-bold text-gray-800 mb-2">Appointment Requested!</h3>
-        <p className="text-gray-500 text-sm mb-4">
+        <h3 className="text-xl font-bold text-gray-800 dark:text-slate-100 mb-2">Appointment Requested!</h3>
+        <p className="text-gray-500 dark:text-slate-400 text-sm mb-4">
           Your appointment booking with Dr.{' '}
           {doctor?.userId?.name || doctor?.name || 'the specialist'} has been submitted and is
           pending doctor confirmation.
@@ -118,7 +118,7 @@ const BookAppointment = () => {
       <div className="flex items-center space-x-2">
         <button
           onClick={() => navigate('/patient/doctors')}
-          className="text-gray-500 hover:text-gray-700 text-sm flex items-center space-x-1"
+          className="text-gray-500 dark:text-slate-400 hover:text-gray-700 text-sm flex items-center space-x-1"
         >
           <span>←</span>
           <span>Back to Browse Doctors</span>
@@ -129,22 +129,22 @@ const BookAppointment = () => {
       <ErrorMessage message={submitError} />
 
       {doctor && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
           <Avatar name={doctorName} size="xl" src={doctor.userId?.profileImage} />
           <div className="flex-1">
-            <h2 className="text-xl font-bold text-gray-800">{doctorName}</h2>
+            <h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">{doctorName}</h2>
             <p className="text-primary-600 font-medium text-sm">
               {doctor.specialization || 'Specialist'}
             </p>
-            <p className="text-xs text-gray-500 mt-1">{doctor.qualification}</p>
-            <div className="flex flex-wrap gap-4 text-xs text-gray-600 mt-3 pt-3 border-t border-gray-100">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{doctor.qualification}</p>
+            <div className="flex flex-wrap gap-4 text-xs text-gray-600 dark:text-slate-300 mt-3 pt-3 border-t border-gray-100 dark:border-slate-800">
               <div>
-                <span className="text-gray-400">Experience:</span>{' '}
-                <span className="font-semibold text-gray-700">{doctor.experience ?? 0} yrs</span>
+                <span className="text-gray-400 dark:text-slate-500">Experience:</span>{' '}
+                <span className="font-semibold text-gray-700 dark:text-slate-200">{doctor.experience ?? 0} yrs</span>
               </div>
               <div>
-                <span className="text-gray-400">Consultation Fee:</span>{' '}
-                <span className="font-semibold text-green-700">
+                <span className="text-gray-400 dark:text-slate-500">Consultation Fee:</span>{' '}
+                <span className="font-semibold text-green-700 dark:text-green-300">
                   ${doctor.consultationFee ?? 0}
                 </span>
               </div>
@@ -153,15 +153,15 @@ const BookAppointment = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h3 className="text-base font-semibold text-gray-800 mb-4">Book Your Appointment</h3>
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
+        <h3 className="text-base font-semibold text-gray-800 dark:text-slate-100 mb-4">Book Your Appointment</h3>
 
         {doctor?.availability && doctor.availability.length > 0 && (
-          <div className="mb-4 p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800">
+          <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-100 rounded-lg text-xs text-blue-800">
             <span className="font-semibold block mb-1">Doctor's Regular Working Schedule:</span>
             <div className="flex flex-wrap gap-2">
               {doctor.availability.map((av, idx) => (
-                <span key={idx} className="bg-white px-2 py-0.5 rounded shadow-xs border border-blue-200">
+                <span key={idx} className="bg-white dark:bg-slate-900 px-2 py-0.5 rounded shadow-xs border border-blue-200 dark:border-blue-900/60">
                   {av.day}: {av.startTime} - {av.endTime}
                 </span>
               ))}
@@ -182,7 +182,7 @@ const BookAppointment = () => {
             />
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">
                 Preferred Time Slot <span className="text-red-500">*</span>
               </label>
               <select
@@ -212,7 +212,7 @@ const BookAppointment = () => {
             required
           />
 
-          <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100 dark:border-slate-800">
             <button
               type="button"
               onClick={() => navigate('/patient/doctors')}

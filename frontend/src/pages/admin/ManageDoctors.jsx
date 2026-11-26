@@ -136,8 +136,8 @@ const ManageDoctors = () => {
     {
       key: '_id', label: 'Actions', render: (_, row) => (
         <div className="flex space-x-2">
-          <button onClick={(e) => { e.stopPropagation(); openEditModal(row); }} className="text-xs px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-700">Edit</button>
-          <button onClick={(e) => { e.stopPropagation(); handleDelete(row); }} className="text-xs px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700">Delete</button>
+          <button onClick={(e) => { e.stopPropagation(); openEditModal(row); }} className="text-xs px-2 py-1 rounded bg-blue-100 dark:bg-blue-950/60 hover:bg-blue-200 text-blue-700 dark:text-blue-300">Edit</button>
+          <button onClick={(e) => { e.stopPropagation(); handleDelete(row); }} className="text-xs px-2 py-1 rounded bg-red-100 dark:bg-red-950/60 hover:bg-red-200 dark:hover:bg-red-900/60 text-red-700 dark:text-red-300">Delete</button>
         </div>
       )
     },
@@ -155,7 +155,7 @@ const ManageDoctors = () => {
         <button onClick={openAddModal} className="btn-primary">+ Add Doctor</button>
       </div>
       <ErrorMessage message={error} />
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable columns={columns} data={doctors} loading={loading} emptyMessage="No doctors found" />
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
@@ -164,8 +164,8 @@ const ManageDoctors = () => {
         <ErrorMessage message={submitError} />
         <form onSubmit={handleSubmit}>
           {!editMode && (
-            <div className="border-b border-gray-100 pb-4 mb-4">
-              <h3 className="text-sm font-semibold text-gray-600 mb-3">Account Information</h3>
+            <div className="border-b border-gray-100 dark:border-slate-800 pb-4 mb-4">
+              <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 mb-3">Account Information</h3>
               <div className="grid grid-cols-2 gap-3">
                 <FormInput label="Full Name" name="name" value={form.name} onChange={handleChange} error={formErrors.name} required />
                 <FormInput label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={formErrors.email} required />
@@ -174,7 +174,7 @@ const ManageDoctors = () => {
               </div>
             </div>
           )}
-          <h3 className="text-sm font-semibold text-gray-600 mb-3">Doctor Information</h3>
+          <h3 className="text-sm font-semibold text-gray-600 dark:text-slate-300 mb-3">Doctor Information</h3>
           <div className="grid grid-cols-2 gap-3">
             <FormInput label="Specialization" name="specialization" value={form.specialization} onChange={handleChange} error={formErrors.specialization} required />
             <FormInput label="Qualification" name="qualification" value={form.qualification} onChange={handleChange} error={formErrors.qualification} required />

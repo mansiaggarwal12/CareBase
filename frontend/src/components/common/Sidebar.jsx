@@ -56,24 +56,24 @@ const Sidebar = ({ isOpen, onClose }) => {
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-gray-50 border-r border-gray-200 flex flex-col z-30 transform transition-transform duration-200 ease-in-out
+        className={`fixed top-0 left-0 h-full w-64 bg-gray-50 dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col z-30 transform transition-transform duration-200 ease-in-out
           ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:static lg:z-auto`}
       >
         {/* Logo */}
-        <div className="px-6 py-5 border-b border-gray-200">
+        <div className="px-6 py-5 border-b border-gray-200 dark:border-slate-800">
           <div className="flex items-center space-x-2">
             <span className="text-2xl">🏥</span>
-            <span className="text-xl font-bold text-primary-700">CareBase</span>
+            <span className="text-xl font-bold text-primary-700 dark:text-primary-500">CareBase</span>
           </div>
         </div>
 
         {/* User info */}
-        <div className="px-4 py-4 border-b border-gray-200">
+        <div className="px-4 py-4 border-b border-gray-200 dark:border-slate-800">
           <div className="flex items-center space-x-3">
             <Avatar name={user?.name} size="md" />
             <div className="overflow-hidden">
-              <p className="text-sm font-semibold text-gray-800 truncate">{user?.name}</p>
-              <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+              <p className="text-sm font-semibold text-gray-800 dark:text-slate-100 truncate">{user?.name}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-400 capitalize">{user?.role}</p>
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                 `flex items-center space-x-3 px-3 py-2.5 rounded-lg mb-1 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-primary-600 text-white shadow-sm'
-                    : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                    : 'text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'
                 }`
               }
             >
@@ -100,10 +100,10 @@ const Sidebar = ({ isOpen, onClose }) => {
         </nav>
 
         {/* Logout */}
-        <div className="px-3 py-4 border-t border-gray-200">
+        <div className="px-3 py-4 border-t border-gray-200 dark:border-slate-800">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+            className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
           >
             <span>🚪</span>
             <span>Logout</span>

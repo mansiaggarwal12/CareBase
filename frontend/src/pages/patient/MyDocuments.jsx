@@ -105,8 +105,8 @@ const MyDocuments = () => {
         <div className="flex items-center space-x-2">
           <span className="text-xl">📄</span>
           <div>
-            <p className="font-semibold text-gray-800 text-sm">{v}</p>
-            <p className="text-xs text-gray-400">
+            <p className="font-semibold text-gray-800 dark:text-slate-100 text-sm">{v}</p>
+            <p className="text-xs text-gray-400 dark:text-slate-500">
               {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '--'}
             </p>
           </div>
@@ -133,14 +133,14 @@ const MyDocuments = () => {
               href={row.fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs px-2.5 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 transition"
+              className="text-xs px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition"
             >
               View / Download
             </a>
           )}
           <button
             onClick={() => handleDelete(id, row.fileName)}
-            className="text-xs px-2.5 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 transition"
+            className="text-xs px-2.5 py-1 rounded bg-red-50 dark:bg-red-950/40 text-red-600 hover:bg-red-100 transition"
           >
             Delete
           </button>
@@ -152,21 +152,21 @@ const MyDocuments = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800">My Medical Records & Documents</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">My Medical Records & Documents</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Upload and organize lab reports, scans, discharge summaries, and prescriptions safely.
         </p>
       </div>
 
       {/* Upload Box */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-800 text-base mb-4 flex items-center space-x-2">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
+        <h3 className="font-semibold text-gray-800 dark:text-slate-100 text-base mb-4 flex items-center space-x-2">
           <span>📤</span>
           <span>Upload New Record</span>
         </h3>
 
         {uploadSuccess && (
-          <div className="mb-4 p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">
+          <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900/60 text-green-700 dark:text-green-300 rounded-lg text-sm">
             {uploadSuccess}
           </div>
         )}
@@ -174,7 +174,7 @@ const MyDocuments = () => {
 
         <form onSubmit={handleUpload} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           <div className="md:col-span-6">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">
               Select File (PDF, PNG, JPG) <span className="text-red-500">*</span>
             </label>
             <input
@@ -182,13 +182,13 @@ const MyDocuments = () => {
               type="file"
               onChange={handleFileChange}
               accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
-              className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer border border-gray-200 rounded-lg p-1"
+              className="w-full text-sm text-gray-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer border border-gray-200 dark:border-slate-700 rounded-lg p-1"
               required
             />
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Document Type</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Document Type</label>
             <select
               value={documentType}
               onChange={(e) => setDocumentType(e.target.value)}
@@ -221,7 +221,7 @@ const MyDocuments = () => {
       <ErrorMessage message={error} />
 
       {/* Documents List */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable
           columns={columns}
           data={documents}

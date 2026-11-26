@@ -50,10 +50,10 @@ const ManageDocuments = () => {
         <div className="flex space-x-2">
           {row.fileUrl && (
             <a href={row.fileUrl} target="_blank" rel="noopener noreferrer"
-              className="text-xs px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-700">View</a>
+              className="text-xs px-2 py-1 rounded bg-blue-100 dark:bg-blue-950/60 hover:bg-blue-200 text-blue-700 dark:text-blue-300">View</a>
           )}
           <button onClick={() => handleDelete(row)}
-            className="text-xs px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700">Delete</button>
+            className="text-xs px-2 py-1 rounded bg-red-100 dark:bg-red-950/60 hover:bg-red-200 dark:hover:bg-red-900/60 text-red-700 dark:text-red-300">Delete</button>
         </div>
       )
     },
@@ -62,7 +62,7 @@ const ManageDocuments = () => {
   return (
     <div>
       <ErrorMessage message={error} />
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable columns={columns} data={documents} loading={loading} emptyMessage="No documents found" />
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </div>

@@ -8,12 +8,12 @@ const LoadingSpinner = ({ fullScreen = false, size = 'md' }) => {
   };
 
   const spinner = (
-    <div className={`animate-spin rounded-full border-4 border-gray-200 border-t-primary-600 ${sizeMap[size]}`} />
+    <div className={`animate-spin rounded-full border-4 border-gray-200 dark:border-slate-700 border-t-primary-600 ${sizeMap[size]}`} />
   );
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-80 z-50">
+      <div className="fixed inset-0 flex items-center justify-center bg-white bg-opacity-80 dark:bg-slate-950/80 z-50">
         {spinner}
       </div>
     );

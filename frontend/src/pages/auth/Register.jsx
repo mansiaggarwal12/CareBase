@@ -61,16 +61,16 @@ const Register = () => {
     return (
       <div className="text-center py-8">
         <div className="text-5xl mb-4">✅</div>
-        <h3 className="text-xl font-semibold text-gray-800 mb-2">Account created!</h3>
-        <p className="text-gray-500 text-sm">Redirecting to login...</p>
+        <h3 className="text-xl font-semibold text-gray-800 dark:text-slate-100 mb-2">Account created!</h3>
+        <p className="text-gray-500 dark:text-slate-400 text-sm">Redirecting to login...</p>
       </div>
     );
   }
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-1">Create account</h2>
-      <p className="text-sm text-gray-500 mb-6">Join CareBase as a patient</p>
+      <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-1">Create account</h2>
+      <p className="text-sm text-gray-500 dark:text-slate-400 mb-6">Join CareBase as a patient</p>
 
       <ErrorMessage message={submitError} />
 
@@ -135,7 +135,7 @@ const Register = () => {
         </button>
       </form>
 
-      <p className="text-center text-sm text-gray-500 mt-6">
+      <p className="text-center text-sm text-gray-500 dark:text-slate-400 mt-6">
         Already have an account?{' '}
         <Link to="/login" className="text-primary-600 font-medium hover:underline">
           Sign in

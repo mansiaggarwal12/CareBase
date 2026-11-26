@@ -67,8 +67,8 @@ const AdminDashboard = () => {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Recent Appointments */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-base font-semibold text-gray-800 mb-4">Recent Appointments</h2>
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
+          <h2 className="text-base font-semibold text-gray-800 dark:text-slate-100 mb-4">Recent Appointments</h2>
           <DataTable
             columns={appointmentColumns}
             data={recentAppointments}
@@ -78,8 +78,8 @@ const AdminDashboard = () => {
         </div>
 
         {/* Recent Users */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h2 className="text-base font-semibold text-gray-800 mb-4">Recent Users</h2>
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
+          <h2 className="text-base font-semibold text-gray-800 dark:text-slate-100 mb-4">Recent Users</h2>
           <DataTable
             columns={userColumns}
             data={recentUsers}

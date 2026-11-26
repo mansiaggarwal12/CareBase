@@ -65,10 +65,10 @@ const DoctorAppointments = () => {
       label: 'Patient',
       render: (_, row) => (
         <div>
-          <p className="font-medium text-gray-800">
+          <p className="font-medium text-gray-800 dark:text-slate-100">
             {row.patientId?.userId?.name || row.patientName || 'Unknown Patient'}
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-slate-400">
             {row.patientId?.userId?.phone || row.patientId?.userId?.email || '--'}
           </p>
         </div>
@@ -79,8 +79,8 @@ const DoctorAppointments = () => {
       label: 'Date & Time',
       render: (v, row) => (
         <div>
-          <p className="text-gray-800">{v ? new Date(v).toLocaleDateString() : '--'}</p>
-          <p className="text-xs text-gray-500">{row.appointmentTime || '--'}</p>
+          <p className="text-gray-800 dark:text-slate-100">{v ? new Date(v).toLocaleDateString() : '--'}</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">{row.appointmentTime || '--'}</p>
         </div>
       ),
     },
@@ -104,7 +104,7 @@ const DoctorAppointments = () => {
               setSelectedAppt(row);
               setModalOpen(true);
             }}
-            className="text-xs px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
+            className="text-xs px-2.5 py-1 rounded bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 transition"
           >
             View
           </button>
@@ -113,14 +113,14 @@ const DoctorAppointments = () => {
               <button
                 disabled={actionLoading}
                 onClick={() => handleStatusUpdate(id, 'approved')}
-                className="text-xs px-2.5 py-1 rounded bg-green-100 hover:bg-green-200 text-green-700 transition"
+                className="text-xs px-2.5 py-1 rounded bg-green-100 dark:bg-green-950/60 hover:bg-green-200 dark:hover:bg-green-900/60 text-green-700 dark:text-green-300 transition"
               >
                 Approve
               </button>
               <button
                 disabled={actionLoading}
                 onClick={() => handleStatusUpdate(id, 'rejected')}
-                className="text-xs px-2.5 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 transition"
+                className="text-xs px-2.5 py-1 rounded bg-red-100 dark:bg-red-950/60 hover:bg-red-200 dark:hover:bg-red-900/60 text-red-700 dark:text-red-300 transition"
               >
                 Reject
               </button>
@@ -130,7 +130,7 @@ const DoctorAppointments = () => {
             <button
               disabled={actionLoading}
               onClick={() => handleStatusUpdate(id, 'completed')}
-              className="text-xs px-2.5 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-700 transition"
+              className="text-xs px-2.5 py-1 rounded bg-blue-100 dark:bg-blue-950/60 hover:bg-blue-200 text-blue-700 dark:text-blue-300 transition"
             >
               Complete
             </button>
@@ -144,14 +144,14 @@ const DoctorAppointments = () => {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center space-x-3">
-          <label className="text-sm font-medium text-gray-600">Filter by Status:</label>
+          <label className="text-sm font-medium text-gray-600 dark:text-slate-300">Filter by Status:</label>
           <select
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white"
+            className="border border-gray-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-slate-900"
           >
             <option value="">All Appointments</option>
             <option value="pending">Pending</option>
@@ -165,7 +165,7 @@ const DoctorAppointments = () => {
 
       <ErrorMessage message={error} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable
           columns={columns}
           data={appointments}
@@ -185,51 +185,51 @@ const DoctorAppointments = () => {
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-gray-400 font-medium">PATIENT NAME</p>
-                <p className="text-gray-800 font-semibold mt-0.5">
+                <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">PATIENT NAME</p>
+                <p className="text-gray-800 dark:text-slate-100 font-semibold mt-0.5">
                   {selectedAppt.patientId?.userId?.name || '--'}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-medium">STATUS</p>
+                <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">STATUS</p>
                 <div className="mt-0.5">
                   <Badge status={selectedAppt.status} />
                 </div>
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-medium">DATE</p>
-                <p className="text-gray-800 mt-0.5">
+                <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">DATE</p>
+                <p className="text-gray-800 dark:text-slate-100 mt-0.5">
                   {selectedAppt.appointmentDate
                     ? new Date(selectedAppt.appointmentDate).toLocaleDateString()
                     : '--'}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-medium">TIME SLOT</p>
-                <p className="text-gray-800 mt-0.5">{selectedAppt.appointmentTime || '--'}</p>
+                <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">TIME SLOT</p>
+                <p className="text-gray-800 dark:text-slate-100 mt-0.5">{selectedAppt.appointmentTime || '--'}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-medium">PHONE</p>
-                <p className="text-gray-800 mt-0.5">
+                <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">PHONE</p>
+                <p className="text-gray-800 dark:text-slate-100 mt-0.5">
                   {selectedAppt.patientId?.userId?.phone || '--'}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-medium">EMAIL</p>
-                <p className="text-gray-800 mt-0.5">
+                <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">EMAIL</p>
+                <p className="text-gray-800 dark:text-slate-100 mt-0.5">
                   {selectedAppt.patientId?.userId?.email || '--'}
                 </p>
               </div>
             </div>
 
             <div>
-              <p className="text-xs text-gray-400 font-medium">REASON FOR VISIT</p>
-              <div className="bg-gray-50 border border-gray-100 rounded-lg p-3 mt-1 text-gray-700">
+              <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">REASON FOR VISIT</p>
+              <div className="bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800 rounded-lg p-3 mt-1 text-gray-700 dark:text-slate-200">
                 {selectedAppt.reason || 'No description provided.'}
               </div>
             </div>
 
-            <div className="flex justify-end space-x-2 pt-2 border-t border-gray-100">
+            <div className="flex justify-end space-x-2 pt-2 border-t border-gray-100 dark:border-slate-800">
               {selectedAppt.status === 'pending' && (
                 <>
                   <button

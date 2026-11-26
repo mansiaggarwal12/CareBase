@@ -21,20 +21,20 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, {
     user: null,
-    token: localStorage.getItem('token'),
+    token: sessionStorage.getItem('token'),
     isAuthenticated: false,
     loading: true
   });
 
   useEffect(() => {
     const initAuth = async () => {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       if (token) {
         try {
           const res = await authAPI.getMe();
           dispatch({ type: 'LOGIN', payload: { user: res.data.data, token } });
         } catch {
-          localStorage.removeItem('token');
+          sessionStorage.removeItem('token');
           dispatch({ type: 'LOGOUT' });
         }
       } else {
@@ -49,13 +49,13 @@ export const AuthProvider = ({ children }) => {
     const data = res.data.data;
     const token = data.token;
     const user = data.user || data;
-    localStorage.setItem('token', token);
+    sessionStorage.setItem('token', token);
     dispatch({ type: 'LOGIN', payload: { user, token } });
     return user;
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
     dispatch({ type: 'LOGOUT' });
   };
 

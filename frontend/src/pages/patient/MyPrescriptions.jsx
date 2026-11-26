@@ -45,7 +45,7 @@ const MyPrescriptions = () => {
       label: 'Doctor',
       render: (_, row) => (
         <div>
-          <p className="font-semibold text-gray-800">
+          <p className="font-semibold text-gray-800 dark:text-slate-100">
             Dr. {row.doctorId?.userId?.name || 'Doctor'}
           </p>
           <p className="text-xs text-primary-600">
@@ -57,7 +57,7 @@ const MyPrescriptions = () => {
     {
       key: 'diagnosis',
       label: 'Diagnosis',
-      render: (v) => <span className="font-medium text-gray-800">{v || '--'}</span>,
+      render: (v) => <span className="font-medium text-gray-800 dark:text-slate-100">{v || '--'}</span>,
     },
     {
       key: 'medicines',
@@ -93,15 +93,15 @@ const MyPrescriptions = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800">My Medical Prescriptions</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">My Medical Prescriptions</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Review medication routines, dosage schedules, and doctor instructions.
         </p>
       </div>
 
       <ErrorMessage message={error} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable
           columns={columns}
           data={prescriptions}
@@ -120,12 +120,12 @@ const MyPrescriptions = () => {
       >
         {selectedPrescription && (
           <div className="space-y-6 text-sm">
-            <div className="flex justify-between items-start border-b border-gray-100 pb-4">
+            <div className="flex justify-between items-start border-b border-gray-100 dark:border-slate-800 pb-4">
               <div>
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider">
+                <span className="text-xs uppercase text-gray-400 dark:text-slate-500 font-semibold tracking-wider">
                   Attending Physician
                 </span>
-                <p className="text-base font-bold text-gray-800">
+                <p className="text-base font-bold text-gray-800 dark:text-slate-100">
                   Dr. {selectedPrescription.doctorId?.userId?.name || 'Physician'}
                 </p>
                 <p className="text-xs text-primary-600">
@@ -133,10 +133,10 @@ const MyPrescriptions = () => {
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider">
+                <span className="text-xs uppercase text-gray-400 dark:text-slate-500 font-semibold tracking-wider">
                   Prescription Date
                 </span>
-                <p className="text-gray-800 font-medium">
+                <p className="text-gray-800 dark:text-slate-100 font-medium">
                   {selectedPrescription.createdAt
                     ? new Date(selectedPrescription.createdAt).toLocaleDateString()
                     : '--'}
@@ -154,13 +154,13 @@ const MyPrescriptions = () => {
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center space-x-1">
+              <h4 className="text-sm font-semibold text-gray-800 dark:text-slate-100 mb-3 flex items-center space-x-1">
                 <span>💊</span>
                 <span>Medication Plan</span>
               </h4>
-              <div className="overflow-x-auto rounded-lg border border-gray-100">
-                <table className="min-w-full divide-y divide-gray-100 text-xs">
-                  <thead className="bg-gray-50 text-gray-500 uppercase">
+              <div className="overflow-x-auto rounded-lg border border-gray-100 dark:border-slate-800">
+                <table className="min-w-full divide-y divide-gray-100 dark:divide-slate-800 text-xs">
+                  <thead className="bg-gray-50 dark:bg-slate-800/60 text-gray-500 dark:text-slate-400 uppercase">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-semibold">Medicine Name</th>
                       <th className="px-4 py-2.5 text-left font-semibold">Dosage</th>
@@ -168,10 +168,10 @@ const MyPrescriptions = () => {
                       <th className="px-4 py-2.5 text-left font-semibold">Duration</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 bg-white text-gray-700">
+                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800 bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200">
                     {selectedPrescription.medicines?.map((med, idx) => (
                       <tr key={idx}>
-                        <td className="px-4 py-2.5 font-bold text-gray-800">{med.name}</td>
+                        <td className="px-4 py-2.5 font-bold text-gray-800 dark:text-slate-100">{med.name}</td>
                         <td className="px-4 py-2.5">{med.dosage || '--'}</td>
                         <td className="px-4 py-2.5">{med.frequency || '--'}</td>
                         <td className="px-4 py-2.5">{med.duration || '--'}</td>
@@ -184,10 +184,10 @@ const MyPrescriptions = () => {
 
             {selectedPrescription.instructions && (
               <div>
-                <span className="text-xs font-semibold text-gray-500 block mb-1">
+                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 block mb-1">
                   Doctor Instructions:
                 </span>
-                <p className="text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                <p className="text-gray-700 dark:text-slate-200 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg border border-gray-100 dark:border-slate-800">
                   {selectedPrescription.instructions}
                 </p>
               </div>
@@ -195,10 +195,10 @@ const MyPrescriptions = () => {
 
             {selectedPrescription.notes && (
               <div>
-                <span className="text-xs font-semibold text-gray-500 block mb-1">
+                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 block mb-1">
                   Advice / Notes:
                 </span>
-                <p className="text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                <p className="text-gray-700 dark:text-slate-200 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg border border-gray-100 dark:border-slate-800">
                   {selectedPrescription.notes}
                 </p>
               </div>

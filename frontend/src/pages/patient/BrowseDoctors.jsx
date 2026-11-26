@@ -55,13 +55,13 @@ const BrowseDoctors = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800">Browse Certified Doctors</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">Browse Certified Doctors</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Find top specialists, review their consultation fees, and schedule an appointment.
         </p>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-white dark:bg-slate-900 p-4 rounded-xl border border-gray-100 dark:border-slate-800 shadow-sm">
         <SearchBar
           onSearch={setSearch}
           placeholder="Search by doctor name or specialization..."
@@ -69,13 +69,13 @@ const BrowseDoctors = () => {
         />
 
         <div className="flex items-center space-x-2 overflow-x-auto pb-1 md:pb-0">
-          <label className="text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">
+          <label className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase whitespace-nowrap">
             Specialty:
           </label>
           <select
             value={selectedSpecialization}
             onChange={(e) => setSelectedSpecialization(e.target.value)}
-            className="input-field text-sm py-1.5 px-3 bg-gray-50"
+            className="input-field text-sm py-1.5 px-3 bg-gray-50 dark:bg-slate-800/60"
           >
             {SPECIALIZATIONS.map((spec) => (
               <option key={spec} value={spec}>
@@ -118,38 +118,38 @@ const BrowseDoctors = () => {
             return (
               <div
                 key={doc._id}
-                className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between hover:shadow-md transition"
+                className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 flex flex-col justify-between hover:shadow-md transition"
               >
                 <div>
                   <div className="flex items-start space-x-4 mb-4">
                     <Avatar name={name} size="lg" src={doc.userId?.profileImage} />
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-bold text-gray-800 truncate">{name}</h3>
+                      <h3 className="text-base font-bold text-gray-800 dark:text-slate-100 truncate">{name}</h3>
                       <p className="text-xs font-semibold text-primary-600">{spec}</p>
-                      <p className="text-xs text-gray-400 mt-0.5 truncate">
+                      <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5 truncate">
                         {doc.qualification || 'Certified Practitioner'}
                       </p>
                     </div>
                   </div>
 
                   {doc.biography && (
-                    <p className="text-xs text-gray-600 mb-4 line-clamp-2">{doc.biography}</p>
+                    <p className="text-xs text-gray-600 dark:text-slate-300 mb-4 line-clamp-2">{doc.biography}</p>
                   )}
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 bg-gray-50 p-3 rounded-lg mb-4">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-slate-300 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg mb-4">
                     <div>
-                      <span className="text-gray-400 block font-medium">EXPERIENCE</span>
-                      <span className="font-semibold text-gray-800">{exp} years</span>
+                      <span className="text-gray-400 dark:text-slate-500 block font-medium">EXPERIENCE</span>
+                      <span className="font-semibold text-gray-800 dark:text-slate-100">{exp} years</span>
                     </div>
                     <div>
-                      <span className="text-gray-400 block font-medium">FEE</span>
-                      <span className="font-semibold text-green-700">${fee}</span>
+                      <span className="text-gray-400 dark:text-slate-500 block font-medium">FEE</span>
+                      <span className="font-semibold text-green-700 dark:text-green-300">${fee}</span>
                     </div>
                   </div>
 
                   {doc.availability && doc.availability.length > 0 && (
                     <div className="mb-4">
-                      <span className="text-xs font-medium text-gray-400 block mb-1.5">
+                      <span className="text-xs font-medium text-gray-400 dark:text-slate-500 block mb-1.5">
                         AVAILABLE DAYS
                       </span>
                       <div className="flex flex-wrap gap-1.5">

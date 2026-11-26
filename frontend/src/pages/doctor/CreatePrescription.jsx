@@ -113,8 +113,8 @@ const CreatePrescription = () => {
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Issue New Prescription</h2>
-          <p className="text-sm text-gray-500">
+          <h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">Issue New Prescription</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">
             Write medical prescriptions with diagnosis and itemized dosages.
           </p>
         </div>
@@ -130,10 +130,10 @@ const CreatePrescription = () => {
       <ErrorMessage message={error} />
       <ErrorMessage message={submitError} />
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 space-y-6">
         {/* Step 1: Appointment Selection */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">
             Select Appointment <span className="text-red-500">*</span>
           </label>
           <select
@@ -172,7 +172,7 @@ const CreatePrescription = () => {
         {/* Step 3: Prescribed Medications */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-sm font-medium text-gray-700">
+            <label className="text-sm font-medium text-gray-700 dark:text-slate-200">
               Prescribed Medications <span className="text-red-500">*</span>
             </label>
             <button
@@ -188,7 +188,7 @@ const CreatePrescription = () => {
             {form.medicines.map((med, idx) => (
               <div
                 key={idx}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-gray-50 p-3 rounded-lg border border-gray-100"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg border border-gray-100 dark:border-slate-800"
               >
                 <div className="sm:col-span-4">
                   <input
@@ -196,7 +196,7 @@ const CreatePrescription = () => {
                     placeholder="Medicine Name (e.g. Amoxicillin)"
                     value={med.name}
                     onChange={(e) => handleMedicineChange(idx, 'name', e.target.value)}
-                    className="input-field bg-white"
+                    className="input-field bg-white dark:bg-slate-900"
                     required
                   />
                 </div>
@@ -206,7 +206,7 @@ const CreatePrescription = () => {
                     placeholder="Dosage (500mg)"
                     value={med.dosage}
                     onChange={(e) => handleMedicineChange(idx, 'dosage', e.target.value)}
-                    className="input-field bg-white"
+                    className="input-field bg-white dark:bg-slate-900"
                   />
                 </div>
                 <div className="sm:col-span-3">
@@ -215,7 +215,7 @@ const CreatePrescription = () => {
                     placeholder="Frequency (1-0-1)"
                     value={med.frequency}
                     onChange={(e) => handleMedicineChange(idx, 'frequency', e.target.value)}
-                    className="input-field bg-white"
+                    className="input-field bg-white dark:bg-slate-900"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -224,7 +224,7 @@ const CreatePrescription = () => {
                     placeholder="Duration (5 days)"
                     value={med.duration}
                     onChange={(e) => handleMedicineChange(idx, 'duration', e.target.value)}
-                    className="input-field bg-white"
+                    className="input-field bg-white dark:bg-slate-900"
                   />
                 </div>
                 <div className="sm:col-span-1 text-center">
@@ -232,7 +232,7 @@ const CreatePrescription = () => {
                     type="button"
                     onClick={() => removeMedicineRow(idx)}
                     disabled={form.medicines.length === 1}
-                    className="text-gray-400 hover:text-red-500 disabled:opacity-30 disabled:hover:text-gray-400 p-1"
+                    className="text-gray-400 dark:text-slate-500 hover:text-red-500 disabled:opacity-30 disabled:hover:text-gray-400 p-1"
                     title="Remove"
                   >
                     ✕
@@ -266,7 +266,7 @@ const CreatePrescription = () => {
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100">
+        <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100 dark:border-slate-800">
           <button
             type="button"
             onClick={() => navigate('/doctor/prescriptions')}

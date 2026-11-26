@@ -141,13 +141,13 @@ const PatientProfile = () => {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-6 mb-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-6 mb-6">
           <div className="flex items-center space-x-4">
             <Avatar name={user?.name} size="xl" src={user?.profileImage} />
             <div>
-              <h2 className="text-xl font-bold text-gray-800">{user?.name}</h2>
-              <p className="text-sm text-gray-500">{user?.email}</p>
+              <h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">{user?.name}</h2>
+              <p className="text-sm text-gray-500 dark:text-slate-400">{user?.email}</p>
               <span className="inline-flex mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-primary-700">
                 Patient Account
               </span>
@@ -163,7 +163,7 @@ const PatientProfile = () => {
         <ErrorMessage message={error} />
         <ErrorMessage message={submitError} />
         {success && (
-          <div className="mb-4 p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">
+          <div className="mb-4 p-3 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900/60 text-green-700 dark:text-green-300 rounded-lg text-sm">
             {success}
           </div>
         )}
@@ -187,7 +187,7 @@ const PatientProfile = () => {
                 onChange={handleChange}
               />
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Gender</label>
                 <select
                   name="gender"
                   value={form.gender}
@@ -203,7 +203,7 @@ const PatientProfile = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Blood Group</label>
                 <select
                   name="bloodGroup"
                   value={form.bloodGroup}
@@ -231,7 +231,7 @@ const PatientProfile = () => {
             />
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">
                 Medical History & Pre-existing Conditions
               </label>
               <div className="flex space-x-2 mb-3">
@@ -258,17 +258,17 @@ const PatientProfile = () => {
               </div>
 
               {form.medicalHistory.length > 0 && (
-                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-100 dark:border-slate-800">
                   {form.medicalHistory.map((item, idx) => (
                     <span
                       key={idx}
-                      className="bg-white border border-gray-200 text-gray-700 text-xs px-3 py-1 rounded-full flex items-center space-x-1"
+                      className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 text-xs px-3 py-1 rounded-full flex items-center space-x-1"
                     >
                       <span>{item}</span>
                       <button
                         type="button"
                         onClick={() => removeMedicalCondition(idx)}
-                        className="text-gray-400 hover:text-red-500 font-bold ml-1"
+                        className="text-gray-400 dark:text-slate-500 hover:text-red-500 font-bold ml-1"
                       >
                         ×
                       </button>
@@ -278,7 +278,7 @@ const PatientProfile = () => {
               )}
             </div>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100">
+            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setEditing(false)}
@@ -301,38 +301,38 @@ const PatientProfile = () => {
         ) : (
           <div className="space-y-6 text-sm">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Phone</span>
-                <p className="text-gray-800 font-medium mt-1">{user?.phone || form.phone || '--'}</p>
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-4 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Phone</span>
+                <p className="text-gray-800 dark:text-slate-100 font-medium mt-1">{user?.phone || form.phone || '--'}</p>
               </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-4 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">
                   Date of Birth
                 </span>
-                <p className="text-gray-800 font-medium mt-1">
+                <p className="text-gray-800 dark:text-slate-100 font-medium mt-1">
                   {form.dateOfBirth ? new Date(form.dateOfBirth).toLocaleDateString() : '--'}
                 </p>
               </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Gender</span>
-                <p className="text-gray-800 font-medium mt-1 capitalize">{form.gender || '--'}</p>
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-4 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Gender</span>
+                <p className="text-gray-800 dark:text-slate-100 font-medium mt-1 capitalize">{form.gender || '--'}</p>
               </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-4 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">
                   Blood Group
                 </span>
                 <p className="text-red-600 font-bold mt-1">{form.bloodGroup || '--'}</p>
               </div>
-              <div className="col-span-1 sm:col-span-2 bg-gray-50 p-4 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Address</span>
-                <p className="text-gray-800 font-medium mt-1">
+              <div className="col-span-1 sm:col-span-2 bg-gray-50 dark:bg-slate-800/60 p-4 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Address</span>
+                <p className="text-gray-800 dark:text-slate-100 font-medium mt-1">
                   {form.address || 'No residential address on file.'}
                 </p>
               </div>
             </div>
 
             <div>
-              <h4 className="font-semibold text-gray-800 mb-2">Medical History & Allergies</h4>
+              <h4 className="font-semibold text-gray-800 dark:text-slate-100 mb-2">Medical History & Allergies</h4>
               {form.medicalHistory && form.medicalHistory.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {form.medicalHistory.map((item, idx) => (
@@ -345,7 +345,7 @@ const PatientProfile = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-400 italic text-xs">No medical history entries saved.</p>
+                <p className="text-gray-400 dark:text-slate-500 italic text-xs">No medical history entries saved.</p>
               )}
             </div>
           </div>

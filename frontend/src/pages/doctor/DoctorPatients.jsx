@@ -51,8 +51,8 @@ const DoctorPatients = () => {
         <div className="flex items-center space-x-3">
           <Avatar name={row.userId?.name} size="sm" src={row.userId?.profileImage} />
           <div>
-            <p className="font-semibold text-gray-800">{row.userId?.name || '--'}</p>
-            <p className="text-xs text-gray-500">{row.userId?.email || '--'}</p>
+            <p className="font-semibold text-gray-800 dark:text-slate-100">{row.userId?.name || '--'}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400">{row.userId?.email || '--'}</p>
           </div>
         </div>
       ),
@@ -66,7 +66,7 @@ const DoctorPatients = () => {
       key: 'bloodGroup',
       label: 'Blood Group',
       render: (v) => (
-        <span className="inline-flex px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-700">
+        <span className="inline-flex px-2 py-0.5 rounded text-xs font-semibold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300">
           {v || 'N/A'}
         </span>
       ),
@@ -101,14 +101,14 @@ const DoctorPatients = () => {
           placeholder="Search by patient name, email or blood group..."
           className="w-80"
         />
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-500 dark:text-slate-400">
           Showing {filteredPatients.length} patient{filteredPatients.length === 1 ? '' : 's'}
         </p>
       </div>
 
       <ErrorMessage message={error} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable
           columns={columns}
           data={filteredPatients}
@@ -126,68 +126,68 @@ const DoctorPatients = () => {
       >
         {selectedPatient && (
           <div className="space-y-6 text-sm">
-            <div className="flex items-center space-x-4 border-b border-gray-100 pb-4">
+            <div className="flex items-center space-x-4 border-b border-gray-100 dark:border-slate-800 pb-4">
               <Avatar
                 name={selectedPatient.userId?.name}
                 size="lg"
                 src={selectedPatient.userId?.profileImage}
               />
               <div>
-                <h3 className="text-base font-bold text-gray-800">
+                <h3 className="text-base font-bold text-gray-800 dark:text-slate-100">
                   {selectedPatient.userId?.name || 'Unnamed'}
                 </h3>
-                <p className="text-xs text-gray-500">{selectedPatient.userId?.email || '--'}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-slate-400">{selectedPatient.userId?.email || '--'}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400">
                   Phone: {selectedPatient.userId?.phone || 'Not provided'}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Gender</span>
-                <span className="text-gray-800 font-medium">
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Gender</span>
+                <span className="text-gray-800 dark:text-slate-100 font-medium">
                   {selectedPatient.gender
                     ? selectedPatient.gender.charAt(0).toUpperCase() + selectedPatient.gender.slice(1)
                     : '--'}
                 </span>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Blood Group</span>
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Blood Group</span>
                 <span className="text-red-600 font-semibold">{selectedPatient.bloodGroup || '--'}</span>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Date of Birth</span>
-                <span className="text-gray-800 font-medium">
+              <div className="bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Date of Birth</span>
+                <span className="text-gray-800 dark:text-slate-100 font-medium">
                   {selectedPatient.dateOfBirth
                     ? new Date(selectedPatient.dateOfBirth).toLocaleDateString()
                     : '--'}
                 </span>
               </div>
-              <div className="col-span-2 sm:col-span-3 bg-gray-50 p-3 rounded-lg">
-                <span className="text-xs font-semibold text-gray-400 block uppercase">Address</span>
-                <span className="text-gray-800 font-medium">
+              <div className="col-span-2 sm:col-span-3 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg">
+                <span className="text-xs font-semibold text-gray-400 dark:text-slate-500 block uppercase">Address</span>
+                <span className="text-gray-800 dark:text-slate-100 font-medium">
                   {selectedPatient.address || 'No residential address on file'}
                 </span>
               </div>
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold text-gray-800 mb-2 flex items-center space-x-1">
+              <h4 className="text-sm font-semibold text-gray-800 dark:text-slate-100 mb-2 flex items-center space-x-1">
                 <span>📋</span>
                 <span>Medical History / Known Conditions</span>
               </h4>
               {selectedPatient.medicalHistory && selectedPatient.medicalHistory.length > 0 ? (
-                <ul className="divide-y divide-gray-100 bg-gray-50 rounded-lg border border-gray-100 px-4 py-2">
+                <ul className="divide-y divide-gray-100 dark:divide-slate-800 bg-gray-50 dark:bg-slate-800/60 rounded-lg border border-gray-100 dark:border-slate-800 px-4 py-2">
                   {selectedPatient.medicalHistory.map((item, idx) => (
-                    <li key={idx} className="py-2 flex items-center space-x-2 text-gray-700">
+                    <li key={idx} className="py-2 flex items-center space-x-2 text-gray-700 dark:text-slate-200">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary-500"></span>
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <div className="text-gray-400 italic text-xs bg-gray-50 p-4 rounded-lg">
+                <div className="text-gray-400 dark:text-slate-500 italic text-xs bg-gray-50 dark:bg-slate-800/60 p-4 rounded-lg">
                   No recorded medical conditions or history.
                 </div>
               )}

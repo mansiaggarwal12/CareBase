@@ -71,13 +71,13 @@ const ManageUsers = () => {
       key: '_id', label: 'Actions', render: (_, row) => (
         <div className="flex space-x-2">
           <button onClick={(e) => { e.stopPropagation(); setSelectedUser(row); setModalOpen(true); }}
-            className="text-xs px-2 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700">View</button>
+            className="text-xs px-2 py-1 rounded bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200">View</button>
           <button onClick={(e) => { e.stopPropagation(); handleToggleActive(row); }}
-            className={`text-xs px-2 py-1 rounded ${row.isActive ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700' : 'bg-green-100 hover:bg-green-200 text-green-700'}`}>
+            className={`text-xs px-2 py-1 rounded ${row.isActive ? 'bg-yellow-100 dark:bg-yellow-950/60 hover:bg-yellow-200 text-yellow-700 dark:text-yellow-300' : 'bg-green-100 dark:bg-green-950/60 hover:bg-green-200 dark:hover:bg-green-900/60 text-green-700 dark:text-green-300'}`}>
             {row.isActive ? 'Deactivate' : 'Activate'}
           </button>
           <button onClick={(e) => { e.stopPropagation(); handleDelete(row); }}
-            className="text-xs px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700">Delete</button>
+            className="text-xs px-2 py-1 rounded bg-red-100 dark:bg-red-950/60 hover:bg-red-200 dark:hover:bg-red-900/60 text-red-700 dark:text-red-300">Delete</button>
         </div>
       )
     },
@@ -90,7 +90,7 @@ const ManageUsers = () => {
         <select
           value={roleFilter}
           onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="border border-gray-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           <option value="">All Roles</option>
           <option value="admin">Admin</option>
@@ -101,7 +101,7 @@ const ManageUsers = () => {
 
       <ErrorMessage message={error} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable columns={columns} data={users} loading={loading} emptyMessage="No users found" />
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
@@ -111,12 +111,12 @@ const ManageUsers = () => {
         {selectedUser && (
           <div className="space-y-3 text-sm">
             <div className="grid grid-cols-2 gap-3">
-              <div><span className="font-medium text-gray-500">Name:</span><p className="text-gray-800">{selectedUser.name}</p></div>
-              <div><span className="font-medium text-gray-500">Email:</span><p className="text-gray-800">{selectedUser.email}</p></div>
-              <div><span className="font-medium text-gray-500">Role:</span><p><Badge status={selectedUser.role} /></p></div>
-              <div><span className="font-medium text-gray-500">Status:</span><p><Badge status={selectedUser.isActive ? 'active' : 'inactive'} label={selectedUser.isActive ? 'Active' : 'Inactive'} /></p></div>
-              <div><span className="font-medium text-gray-500">Phone:</span><p className="text-gray-800">{selectedUser.phone || '--'}</p></div>
-              <div><span className="font-medium text-gray-500">Joined:</span><p className="text-gray-800">{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Name:</span><p className="text-gray-800 dark:text-slate-100">{selectedUser.name}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Email:</span><p className="text-gray-800 dark:text-slate-100">{selectedUser.email}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Role:</span><p><Badge status={selectedUser.role} /></p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Status:</span><p><Badge status={selectedUser.isActive ? 'active' : 'inactive'} label={selectedUser.isActive ? 'Active' : 'Inactive'} /></p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Phone:</span><p className="text-gray-800 dark:text-slate-100">{selectedUser.phone || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Joined:</span><p className="text-gray-800 dark:text-slate-100">{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : '--'}</p></div>
             </div>
           </div>
         )}

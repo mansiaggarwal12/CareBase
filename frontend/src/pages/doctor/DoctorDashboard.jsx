@@ -46,21 +46,21 @@ const DoctorDashboard = () => {
         <DashboardCard title="Total Patients" value={stats?.totalPatients ?? '--'} icon="🏥" color="purple" />
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-base font-semibold text-gray-800 mb-4">Upcoming Appointments</h2>
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
+        <h2 className="text-base font-semibold text-gray-800 dark:text-slate-100 mb-4">Upcoming Appointments</h2>
         {upcoming.length === 0 ? (
           <EmptyState message="No upcoming appointments" />
         ) : (
           <div className="space-y-3">
             {upcoming.map((appt) => (
-              <div key={appt._id} className="flex items-center justify-between p-4 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+              <div key={appt._id} className="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-slate-800/60 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
                 <div>
-                  <p className="text-sm font-semibold text-gray-800">{appt.patientId?.userId?.name || 'Patient'}</p>
-                  <p className="text-xs text-gray-500">{appt.reason}</p>
+                  <p className="text-sm font-semibold text-gray-800 dark:text-slate-100">{appt.patientId?.userId?.name || 'Patient'}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{appt.reason}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-gray-700">{appt.appointmentDate ? new Date(appt.appointmentDate).toLocaleDateString() : '--'}</p>
-                  <p className="text-xs text-gray-500">{appt.appointmentTime}</p>
+                  <p className="text-sm text-gray-700 dark:text-slate-200">{appt.appointmentDate ? new Date(appt.appointmentDate).toLocaleDateString() : '--'}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{appt.appointmentTime}</p>
                   <Badge status={appt.status} />
                 </div>
               </div>

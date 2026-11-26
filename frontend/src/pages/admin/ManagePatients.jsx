@@ -47,7 +47,7 @@ const ManagePatients = () => {
     {
       key: '_id', label: 'Actions', render: (_, row) => (
         <button onClick={(e) => { e.stopPropagation(); setSelectedPatient(row); setModalOpen(true); }}
-          className="text-xs px-2 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700">View</button>
+          className="text-xs px-2 py-1 rounded bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200">View</button>
       )
     },
   ];
@@ -58,7 +58,7 @@ const ManagePatients = () => {
         <SearchBar onSearch={setSearch} placeholder="Search patients..." className="w-72" />
       </div>
       <ErrorMessage message={error} />
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable columns={columns} data={patients} loading={loading} emptyMessage="No patients found" />
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </div>
@@ -67,18 +67,18 @@ const ManagePatients = () => {
         {selectedPatient && (
           <div className="space-y-3 text-sm">
             <div className="grid grid-cols-2 gap-3">
-              <div><span className="font-medium text-gray-500">Name:</span><p>{selectedPatient.userId?.name || '--'}</p></div>
-              <div><span className="font-medium text-gray-500">Email:</span><p>{selectedPatient.userId?.email || '--'}</p></div>
-              <div><span className="font-medium text-gray-500">Phone:</span><p>{selectedPatient.userId?.phone || '--'}</p></div>
-              <div><span className="font-medium text-gray-500">Gender:</span><p>{selectedPatient.gender || '--'}</p></div>
-              <div><span className="font-medium text-gray-500">Blood Group:</span><p>{selectedPatient.bloodGroup || '--'}</p></div>
-              <div><span className="font-medium text-gray-500">DOB:</span><p>{selectedPatient.dateOfBirth ? new Date(selectedPatient.dateOfBirth).toLocaleDateString() : '--'}</p></div>
-              <div className="col-span-2"><span className="font-medium text-gray-500">Address:</span><p>{selectedPatient.address || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Name:</span><p>{selectedPatient.userId?.name || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Email:</span><p>{selectedPatient.userId?.email || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Phone:</span><p>{selectedPatient.userId?.phone || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Gender:</span><p>{selectedPatient.gender || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">Blood Group:</span><p>{selectedPatient.bloodGroup || '--'}</p></div>
+              <div><span className="font-medium text-gray-500 dark:text-slate-400">DOB:</span><p>{selectedPatient.dateOfBirth ? new Date(selectedPatient.dateOfBirth).toLocaleDateString() : '--'}</p></div>
+              <div className="col-span-2"><span className="font-medium text-gray-500 dark:text-slate-400">Address:</span><p>{selectedPatient.address || '--'}</p></div>
             </div>
             {selectedPatient.medicalHistory?.length > 0 && (
               <div>
-                <span className="font-medium text-gray-500">Medical History:</span>
-                <ul className="mt-1 list-disc list-inside text-gray-700">
+                <span className="font-medium text-gray-500 dark:text-slate-400">Medical History:</span>
+                <ul className="mt-1 list-disc list-inside text-gray-700 dark:text-slate-200">
                   {selectedPatient.medicalHistory.map((h, i) => <li key={i}>{h}</li>)}
                 </ul>
               </div>

@@ -47,8 +47,8 @@ const Login = () => {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-1">Welcome back</h2>
-      <p className="text-sm text-gray-500 mb-6">Sign in to your CareBase account</p>
+      <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-1">Welcome back</h2>
+      <p className="text-sm text-gray-500 dark:text-slate-400 mb-6">Sign in to your CareBase account</p>
 
       <ErrorMessage message={submitError} />
 
@@ -86,7 +86,7 @@ const Login = () => {
         </button>
       </form>
 
-      <p className="text-center text-sm text-gray-500 mt-6">
+      <p className="text-center text-sm text-gray-500 dark:text-slate-400 mt-6">
         Don&apos;t have an account?{' '}
         <Link to="/register" className="text-primary-600 font-medium hover:underline">
           Create account

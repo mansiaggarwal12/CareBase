@@ -16,15 +16,15 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="px-3 py-1 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="px-3 py-1 rounded-lg text-sm font-medium text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
         ← Previous
       </button>
 
       {start > 1 && (
         <>
-          <button onClick={() => onPageChange(1)} className="px-3 py-1 rounded-lg text-sm text-gray-600 hover:bg-gray-100">1</button>
-          {start > 2 && <span className="px-2 text-gray-400">...</span>}
+          <button onClick={() => onPageChange(1)} className="px-3 py-1 rounded-lg text-sm text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800">1</button>
+          {start > 2 && <span className="px-2 text-gray-400 dark:text-slate-500">...</span>}
         </>
       )}
 
@@ -35,7 +35,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
           className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
             p === currentPage
               ? 'bg-primary-600 text-white'
-              : 'text-gray-600 hover:bg-gray-100'
+              : 'text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
           }`}
         >
           {p}
@@ -44,15 +44,15 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
 
       {end < totalPages && (
         <>
-          {end < totalPages - 1 && <span className="px-2 text-gray-400">...</span>}
-          <button onClick={() => onPageChange(totalPages)} className="px-3 py-1 rounded-lg text-sm text-gray-600 hover:bg-gray-100">{totalPages}</button>
+          {end < totalPages - 1 && <span className="px-2 text-gray-400 dark:text-slate-500">...</span>}
+          <button onClick={() => onPageChange(totalPages)} className="px-3 py-1 rounded-lg text-sm text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800">{totalPages}</button>
         </>
       )}
 
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="px-3 py-1 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="px-3 py-1 rounded-lg text-sm font-medium text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
         Next →
       </button>

@@ -46,23 +46,23 @@ const ManagePrescriptions = () => {
       label: 'Patient',
       render: (_, row) => (
         <div>
-          <p className="font-semibold text-gray-800">
+          <p className="font-semibold text-gray-800 dark:text-slate-100">
             {row.patientId?.userId?.name || 'Patient'}
           </p>
-          <p className="text-xs text-gray-500">{row.patientId?.userId?.phone || '--'}</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">{row.patientId?.userId?.phone || '--'}</p>
         </div>
       ),
     },
     {
       key: 'diagnosis',
       label: 'Diagnosis',
-      render: (v) => <span className="font-medium text-gray-800">{v || '--'}</span>,
+      render: (v) => <span className="font-medium text-gray-800 dark:text-slate-100">{v || '--'}</span>,
     },
     {
       key: 'medicines',
       label: 'Medications',
       render: (v) => (
-        <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full font-medium">
+        <span className="text-xs bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200 px-2 py-1 rounded-full font-medium">
           {v?.length || 0} item{v?.length === 1 ? '' : 's'}
         </span>
       ),
@@ -93,8 +93,8 @@ const ManagePrescriptions = () => {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">Issued Prescriptions</h2>
-          <p className="text-sm text-gray-500">Overview of all prescription records you created.</p>
+          <h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">Issued Prescriptions</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">Overview of all prescription records you created.</p>
         </div>
         <Link to="/doctor/prescriptions/new" className="btn-primary text-sm flex items-center space-x-1">
           <span>+</span>
@@ -104,7 +104,7 @@ const ManagePrescriptions = () => {
 
       <ErrorMessage message={error} />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-100 dark:border-slate-800 p-6">
         <DataTable
           columns={columns}
           data={prescriptions}
@@ -123,23 +123,23 @@ const ManagePrescriptions = () => {
       >
         {selectedPrescription && (
           <div className="space-y-6 text-sm">
-            <div className="flex justify-between items-start border-b border-gray-100 pb-4">
+            <div className="flex justify-between items-start border-b border-gray-100 dark:border-slate-800 pb-4">
               <div>
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider">
+                <span className="text-xs uppercase text-gray-400 dark:text-slate-500 font-semibold tracking-wider">
                   Patient
                 </span>
-                <p className="text-base font-bold text-gray-800">
+                <p className="text-base font-bold text-gray-800 dark:text-slate-100">
                   {selectedPrescription.patientId?.userId?.name || '--'}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-slate-400">
                   {selectedPrescription.patientId?.userId?.email || '--'}
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-xs uppercase text-gray-400 font-semibold tracking-wider">
+                <span className="text-xs uppercase text-gray-400 dark:text-slate-500 font-semibold tracking-wider">
                   Date
                 </span>
-                <p className="text-gray-800 font-medium">
+                <p className="text-gray-800 dark:text-slate-100 font-medium">
                   {selectedPrescription.createdAt
                     ? new Date(selectedPrescription.createdAt).toLocaleDateString()
                     : '--'}
@@ -157,10 +157,10 @@ const ManagePrescriptions = () => {
             </div>
 
             <div>
-              <h4 className="text-sm font-semibold text-gray-800 mb-3">Prescribed Medications</h4>
-              <div className="overflow-x-auto rounded-lg border border-gray-100">
-                <table className="min-w-full divide-y divide-gray-100 text-xs">
-                  <thead className="bg-gray-50 text-gray-500 uppercase">
+              <h4 className="text-sm font-semibold text-gray-800 dark:text-slate-100 mb-3">Prescribed Medications</h4>
+              <div className="overflow-x-auto rounded-lg border border-gray-100 dark:border-slate-800">
+                <table className="min-w-full divide-y divide-gray-100 dark:divide-slate-800 text-xs">
+                  <thead className="bg-gray-50 dark:bg-slate-800/60 text-gray-500 dark:text-slate-400 uppercase">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-medium">Medicine</th>
                       <th className="px-4 py-2.5 text-left font-medium">Dosage</th>
@@ -168,10 +168,10 @@ const ManagePrescriptions = () => {
                       <th className="px-4 py-2.5 text-left font-medium">Duration</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 bg-white text-gray-700">
+                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800 bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200">
                     {selectedPrescription.medicines?.map((med, idx) => (
                       <tr key={idx}>
-                        <td className="px-4 py-2.5 font-semibold text-gray-800">{med.name}</td>
+                        <td className="px-4 py-2.5 font-semibold text-gray-800 dark:text-slate-100">{med.name}</td>
                         <td className="px-4 py-2.5">{med.dosage || '--'}</td>
                         <td className="px-4 py-2.5">{med.frequency || '--'}</td>
                         <td className="px-4 py-2.5">{med.duration || '--'}</td>
@@ -184,8 +184,8 @@ const ManagePrescriptions = () => {
 
             {selectedPrescription.instructions && (
               <div>
-                <span className="text-xs font-semibold text-gray-500 block mb-1">Instructions:</span>
-                <p className="text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 block mb-1">Instructions:</span>
+                <p className="text-gray-700 dark:text-slate-200 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg border border-gray-100 dark:border-slate-800">
                   {selectedPrescription.instructions}
                 </p>
               </div>
@@ -193,8 +193,8 @@ const ManagePrescriptions = () => {
 
             {selectedPrescription.notes && (
               <div>
-                <span className="text-xs font-semibold text-gray-500 block mb-1">Clinical Notes:</span>
-                <p className="text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 block mb-1">Clinical Notes:</span>
+                <p className="text-gray-700 dark:text-slate-200 bg-gray-50 dark:bg-slate-800/60 p-3 rounded-lg border border-gray-100 dark:border-slate-800">
                   {selectedPrescription.notes}
                 </p>
               </div>
