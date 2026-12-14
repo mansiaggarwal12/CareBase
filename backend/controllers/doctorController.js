@@ -225,11 +225,8 @@ export const deleteDoctor = asyncHandler(async (req, res) => {
   await Doctor.findByIdAndDelete(req.params.id);
   await User.findByIdAndUpdate(doctor.userId, { isActive: false });
 
-  // Cancel any pending or approved appointments for this doctor to avoid orphaned appointments
-  await Appointment.updateMany(
-    { doctorId: req.params.id, status: { $in: ['pending', 'approved'] } },
-    { status: 'cancelled' }
-  );
+  // Delete all appointments (past and current) for this doctor to avoid orphaned appointments
+  await Appointment.deleteMany({ doctorId: req.params.id });
 
   // Invalidate cache
   if (redisClient) {

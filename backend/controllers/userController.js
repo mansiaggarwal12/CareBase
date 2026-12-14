@@ -3,6 +3,8 @@ import ApiError from '../utils/ApiError.js';
 import User from '../models/User.js';
 import Doctor from '../models/Doctor.js';
 import Patient from '../models/Patient.js';
+import Appointment from '../models/Appointment.js';
+import redisClient from '../config/redis.js';
 
 // @desc    Get all users (admin only, paginate + search + filter by role)
 // @route   GET /api/users
@@ -102,7 +104,7 @@ const allowedFields = ['name', 'email', 'phone', 'isActive', 'profileImage'];  c
   });
 });
 
-// @desc    Delete user (admin - set isActive=false)
+// @desc    Delete user (admin - set isActive=false and delete associated appointments)
 // @route   DELETE /api/users/:id
 // @access  Private/Admin
 export const deleteUser = asyncHandler(async (req, res) => {
@@ -116,10 +118,35 @@ export const deleteUser = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'User not found');
   }
 
+  // Delete all appointments (past and current) associated with this user
+  let deletedAppointmentsCount = 0;
+  if (user.role === 'patient') {
+    const patient = await Patient.findOne({ userId: user._id });
+    if (patient) {
+      const result = await Appointment.deleteMany({ patientId: patient._id });
+      deletedAppointmentsCount = result.deletedCount || 0;
+    }
+  } else if (user.role === 'doctor') {
+    const doctor = await Doctor.findOne({ userId: user._id });
+    if (doctor) {
+      const result = await Appointment.deleteMany({ doctorId: doctor._id });
+      deletedAppointmentsCount = result.deletedCount || 0;
+    }
+  }
+
+  if (deletedAppointmentsCount > 0 && redisClient) {
+    try {
+      await redisClient.del('dashboard:stats');
+    } catch (err) {
+      // ignore cache errors
+    }
+  }
+
   res.json({
     success: true,
-    message: 'User deactivated successfully',
+    message: 'User deactivated and associated appointments deleted successfully',
     data: user,
+    deletedAppointmentsCount,
   });
 });
 
